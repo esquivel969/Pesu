@@ -67,7 +67,6 @@ export default function SignupForm() {
     setIsLoading(true);
 
     try {
-      // 1. Create user in Firebase
       const userCredential = await createUserWithEmailAndPassword(auth, values.email, values.password);
       await updateProfile(userCredential.user, {
         displayName: `${values.firstName} ${values.lastName}`
