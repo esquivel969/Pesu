@@ -10,7 +10,7 @@ import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { db } from '@/lib/firebase';
 import { doc, getDoc, collection, getDocs, orderBy, query, limit, writeBatch, serverTimestamp } from "firebase/firestore";
 import { Button } from '@/components/ui/button';
-import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis } from 'recharts';
+import Image from 'next/image';
 import WelcomeBonus from '@/components/dashboard/welcome-bonus';
 import { useToast } from '@/hooks/use-toast';
 
@@ -21,12 +21,6 @@ type Transaction = {
   description: string;
   date: string;
 }
-
-const investmentData = [
-  { name: 'Acciones', value: 45000 },
-  { name: 'CEDEARs', value: 30000 },
-  { name: 'Cripto', value: 25000 },
-];
 
 export default function DashboardPage() {
   const { user, loading: authLoading } = useAuth();
@@ -224,27 +218,26 @@ export default function DashboardPage() {
                 </CardContent>
             </Card>
 
-             <Card>
-                <CardHeader>
-                    <CardTitle className="text-base">Resumen de Inversiones</CardTitle>
-                    <CardDescription>Tu cartera de un vistazo.</CardDescription>
-                </CardHeader>
-                <CardContent>
-                    <div className="flex items-center justify-between mb-2">
-                        <span className="text-sm text-muted-foreground">Total Invertido</span>
-                        <span className="font-bold text-lg">$100,000 ARS</span>
+            <Card className="relative overflow-hidden rounded-lg shadow-lg group">
+                <Image 
+                    src="https://picsum.photos/seed/gas-station/600/400" 
+                    alt="Promoción YPF"
+                    data-ai-hint="gas station"
+                    fill
+                    className="object-cover transition-transform duration-300 group-hover:scale-110"
+                />
+                <div className="absolute inset-0 bg-black/60" />
+                <CardContent className="relative h-full flex flex-col justify-between p-4">
+                    <div className="flex items-start justify-between">
+                        <div>
+                             <h3 className="text-xl font-bold text-white">15% de descuento en YPF</h3>
+                             <p className="text-white/80 text-sm">Cargá combustible los miércoles.</p>
+                        </div>
+                        <div className="bg-white p-2 rounded-md">
+                            <p className="text-blue-600 font-bold text-sm">YPF</p>
+                        </div>
                     </div>
-                     <ResponsiveContainer width="100%" height={120}>
-                        <BarChart data={investmentData} margin={{ top: 10, right: 0, left: -20, bottom: -10 }}>
-                            <XAxis dataKey="name" stroke="#888888" fontSize={10} tickLine={false} axisLine={false}/>
-                            <YAxis stroke="#888888" fontSize={10} tickLine={false} axisLine={false} tickFormatter={(value) => `$${Number(value) / 1000}k`}/>
-                            <Bar dataKey="value" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
-                        </BarChart>
-                    </ResponsiveContainer>
-                     <Button className="w-full mt-2" size="sm" onClick={() => router.push('/dashboard/investments')}>
-                        <LineChart className="mr-2 h-4 w-4" />
-                        Ver mis Inversiones
-                    </Button>
+                    <Button variant="secondary" size="sm" className="self-start">Ver detalle</Button>
                 </CardContent>
             </Card>
         </div>
