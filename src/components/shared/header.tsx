@@ -72,7 +72,7 @@ export default function Header() {
                   <DialogTrigger asChild>
                     <Button variant="ghost">Iniciar Sesión</Button>
                   </DialogTrigger>
-                  <DialogContent className="sm:max-w-md p-0">
+                  <DialogContent className="sm:max-w-md p-0 bg-background">
                     <AuthTabs />
                   </DialogContent>
                 </Dialog>
