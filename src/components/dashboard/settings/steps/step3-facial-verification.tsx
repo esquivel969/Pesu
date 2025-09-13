@@ -110,61 +110,63 @@ export default function Step3FacialVerification({ onNext, onBack }: Step3Props) 
         : 'Centra tu rostro en el óvalo y sigue las instrucciones.';
     
     return (
-        <Card className={cn("bg-card/80 backdrop-blur-sm border-white/20 text-card-foreground", isImmersive && "hidden")}>
-            <CardHeader>
-                <CardTitle>Paso 3: Verificación Facial</CardTitle>
-                <CardDescription>{instruction}</CardDescription>
-            </CardHeader>
-            <CardContent className="flex flex-col justify-center items-center gap-4">
-                <div className="w-[300px] h-[400px] md:w-[400px] md:h-[300px] rounded-lg bg-black/50 overflow-hidden relative flex justify-center items-center">
-                    
-                    {verificationState === 'idle' && (
-                         <div className="text-center text-muted-foreground p-4">
-                            <Sparkles className="mx-auto h-12 w-12 text-primary/50" />
-                            <p className="mt-4 text-sm">La verificación facial nos ayuda a proteger tu cuenta contra el fraude.</p>
-                        </div>
-                    )}
+        <>
+            <Card className={cn("bg-card/80 backdrop-blur-sm border-white/20 text-card-foreground", isImmersive && "hidden")}>
+                <CardHeader>
+                    <CardTitle>Paso 3: Verificación Facial</CardTitle>
+                    <CardDescription>{instruction}</CardDescription>
+                </CardHeader>
+                <CardContent className="flex flex-col justify-center items-center gap-4">
+                    <div className="w-[300px] h-[400px] md:w-[400px] md:h-[300px] rounded-lg bg-black/50 overflow-hidden relative flex justify-center items-center">
+                        
+                        {verificationState === 'idle' && (
+                            <div className="text-center text-muted-foreground p-4">
+                                <Sparkles className="mx-auto h-12 w-12 text-primary/50" />
+                                <p className="mt-4 text-sm">La verificación facial nos ayuda a proteger tu cuenta contra el fraude.</p>
+                            </div>
+                        )}
 
-                    {verificationState === 'denied' && (
-                        <div className="w-full p-4">
-                            <Alert variant="destructive">
-                                <CameraOff className="h-4 w-4" />
-                                <AlertTitle>Cámara no disponible</AlertTitle>
-                                <AlertDescription>
-                                No pudimos acceder a tu cámara. Por favor, verifica los permisos y vuelve a intentarlo.
-                                </AlertDescription>
-                            </Alert>
-                        </div>
-                    )}
+                        {verificationState === 'denied' && (
+                            <div className="w-full p-4">
+                                <Alert variant="destructive">
+                                    <CameraOff className="h-4 w-4" />
+                                    <AlertTitle>Cámara no disponible</AlertTitle>
+                                    <AlertDescription>
+                                    No pudimos acceder a tu cámara. Por favor, verifica los permisos y vuelve a intentarlo.
+                                    </AlertDescription>
+                                </Alert>
+                            </div>
+                        )}
 
-                    {(verificationState === 'starting') && (
-                         <div className="absolute inset-0 flex flex-col items-center justify-center text-center text-white bg-black/50">
-                            <Loader2 className="mx-auto h-8 w-8 animate-spin" />
-                            <p className="mt-2 text-sm">Iniciando cámara...</p>
-                        </div>
+                        {(verificationState === 'starting') && (
+                            <div className="absolute inset-0 flex flex-col items-center justify-center text-center text-white bg-black/50">
+                                <Loader2 className="mx-auto h-8 w-8 animate-spin" />
+                                <p className="mt-2 text-sm">Iniciando cámara...</p>
+                            </div>
+                        )}
+                    </div>
+                </CardContent>
+                <CardFooter className="border-t border-white/10 px-6 py-4 flex justify-between items-center">
+                    <Button type="button" variant="ghost" onClick={onBack} disabled={verificationState !== 'idle'}>
+                        Anterior
+                    </Button>
+                    {verificationState === 'idle' || verificationState === 'denied' ? (
+                        <Button 
+                            type="button" 
+                            onClick={startVerification}
+                            className="bg-primary/90 hover:bg-primary/80 h-9 px-8"
+                        >
+                            <Camera className="mr-2 h-4 w-4" />
+                            Comenzar Verificación
+                        </Button>
+                    ) : (
+                        <Button type="button" disabled className="bg-primary/90 hover:bg-primary/80 h-9 px-8">
+                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                            Verificando...
+                        </Button>
                     )}
-                </div>
-            </CardContent>
-            <CardFooter className="border-t border-white/10 px-6 py-4 flex justify-between items-center">
-                <Button type="button" variant="ghost" onClick={onBack} disabled={verificationState !== 'idle'}>
-                    Anterior
-                </Button>
-                {verificationState === 'idle' || verificationState === 'denied' ? (
-                     <Button 
-                        type="button" 
-                        onClick={startVerification}
-                        className="bg-primary/90 hover:bg-primary/80 h-9 px-8"
-                    >
-                        <Camera className="mr-2 h-4 w-4" />
-                        Comenzar Verificación
-                    </Button>
-                ) : (
-                    <Button type="button" disabled className="bg-primary/90 hover:bg-primary/80 h-9 px-8">
-                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                        Verificando...
-                    </Button>
-                )}
-            </CardFooter>
+                </CardFooter>
+            </Card>
             
             <div
                 className={cn(
@@ -205,6 +207,7 @@ export default function Step3FacialVerification({ onNext, onBack }: Step3Props) 
                     )}
                 </div>
             </div>
-        </Card>
+        </>
     );
 }
+
