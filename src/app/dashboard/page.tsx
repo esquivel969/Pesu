@@ -156,19 +156,19 @@ export default function DashboardPage() {
                 <CardDescription>Operaciones a un toque.</CardDescription>
             </CardHeader>
             <CardContent className="grid grid-cols-2 md:grid-cols-4 gap-2">
-                <Button variant="outline" className="flex flex-col h-20 w-full text-xs">
+                <Button variant="outline" className="flex flex-col h-20 w-full justify-center items-center text-xs">
                     <Landmark className="h-6 w-6 mb-1"/>
                     <span>Depositar</span>
                 </Button>
-                <Button variant="outline" className="flex flex-col h-20 w-full text-xs">
+                <Button variant="outline" className="flex flex-col h-20 w-full justify-center items-center text-xs">
                     <Send className="h-6 w-6 mb-1"/>
                     <span>Transferir</span>
                 </Button>
-                 <Button variant="outline" className="flex flex-col h-20 w-full text-xs">
+                 <Button variant="outline" className="flex flex-col h-20 w-full justify-center items-center text-xs">
                     <Wallet className="h-6 w-6 mb-1"/>
                     <span>Pagar</span>
                 </Button>
-                 <Button variant="outline" className="flex flex-col h-20 w-full text-xs">
+                 <Button variant="outline" className="flex flex-col h-20 w-full justify-center items-center text-xs">
                     <PieChart className="h-6 w-6 mb-1"/>
                     <span>Analizar</span>
                 </Button>
