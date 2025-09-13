@@ -1,86 +1,156 @@
+
 "use client";
 
 import { useAuth } from '@/hooks/use-auth';
 import { useRouter } from 'next/navigation';
-import { useEffect } from 'react';
-import Header from '@/components/shared/header';
-import { Loader2, ArrowUpRight, ArrowDownLeft } from 'lucide-react';
-import WelcomeBonus from '@/components/dashboard/welcome-bonus';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { useEffect, useState } from 'react';
+import { Loader2, ArrowUpRight, ArrowDownLeft, Info } from 'lucide-react';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
-import { Badge } from '@/components/ui/badge';
+import { auth, db } from '@/lib/firebase';
+import { doc, getDoc, collection, getDocs, orderBy, query, limit } from "firebase/firestore";
 
-const transactions = [
-  { type: 'deposit', amount: 25000, description: 'Sueldo', date: 'Hace 2 días', icon: <ArrowDownLeft className="h-5 w-5 text-green-500" /> },
-  { type: 'expense', amount: 3500, description: 'Supermercado', date: 'Hace 3 días', icon: <ArrowUpRight className="h-5 w-5 text-red-500" /> },
-  { type: 'expense', amount: 1200, description: 'Transporte', date: 'Hace 4 días', icon: <ArrowUpRight className="h-5 w-5 text-red-500" /> },
-  { type: 'expense', amount: 5000, description: 'Alquiler', date: 'Hace 5 días', icon: <ArrowUpRight className="h-5 w-5 text-red-500" /> },
-]
+type Transaction = {
+  id: string;
+  type: 'deposit' | 'expense';
+  amount: number;
+  description: string;
+  date: string;
+}
 
 export default function DashboardPage() {
-  const { user, loading } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const router = useRouter();
+  const [balance, setBalance] = useState<number | null>(null);
+  const [transactions, setTransactions] = useState<Transaction[]>([]);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (!loading && !user) {
+    if (!authLoading && !user) {
       router.push('/login');
     }
-  }, [user, loading, router]);
+  }, [user, authLoading, router]);
 
-  if (loading || !user) {
+  useEffect(() => {
+    async function fetchData() {
+      if (user) {
+        setLoading(true);
+        try {
+          // Fetch balance
+          const userDocRef = doc(db, "users", user.uid);
+          const userDocSnap = await getDoc(userDocRef);
+          if (userDocSnap.exists()) {
+            setBalance(userDocSnap.data().balance);
+          } else {
+            // Handle case where user doc might not exist yet
+            setBalance(0);
+          }
+
+          // Fetch transactions
+          const transactionsColRef = collection(db, "users", user.uid, "transactions");
+          const q = query(transactionsColRef, orderBy("date", "desc"), limit(5));
+          const querySnapshot = await getDocs(q);
+          const fetchedTransactions: Transaction[] = [];
+          querySnapshot.forEach((doc) => {
+            const data = doc.data();
+            fetchedTransactions.push({
+              id: doc.id,
+              type: data.type,
+              amount: data.amount,
+              description: data.description,
+              // Format date nicely, assuming it's a Firestore Timestamp
+              date: data.date.toDate().toLocaleDateString('es-AR', { day: 'numeric', month: 'short' })
+            });
+          });
+          setTransactions(fetchedTransactions);
+
+        } catch (error) {
+          console.error("Error fetching user data:", error);
+          // Optionally set an error state to show in the UI
+        } finally {
+          setLoading(false);
+        }
+      }
+    }
+
+    fetchData();
+  }, [user]);
+
+  if (authLoading || loading || !user) {
     return (
-      <div className="flex items-center justify-center min-h-screen bg-background">
+      <div className="flex items-center justify-center min-h-[calc(100vh-150px)]">
         <Loader2 className="h-8 w-8 animate-spin" />
       </div>
     );
   }
 
   return (
-    <div className="flex flex-col min-h-screen bg-muted/40">
-      <Header />
-      <main className="flex-1">
-        <div className="container mx-auto py-8 px-4 md:px-6">
-          <WelcomeBonus />
+    <>
+      <div className="flex items-center justify-between">
+          <h1 className="text-lg font-semibold md:text-2xl">Resumen</h1>
+      </div>
 
-          <div className="grid gap-8 md:grid-cols-3">
-            <Card className="md:col-span-1">
-              <CardHeader>
-                <CardTitle>Saldo Actual</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <p className="text-4xl font-bold">$15,300.00 <span className="text-lg font-normal text-muted-foreground">ARS</span></p>
-              </CardContent>
-            </Card>
+       <Card className="bg-gradient-to-r from-primary/90 to-accent/90 border-none text-primary-foreground shadow-lg">
+        <CardHeader className="flex flex-row items-center gap-4">
+            <Info className="h-8 w-8" />
+            <div>
+            <CardTitle className="text-xl">Bono de Bienvenida en camino</CardTitle>
+            <CardDescription className="text-primary-foreground/80">Estamos procesando tu regalo de bienvenida de $10,000 ARS.</CardDescription>
+            </div>
+        </CardHeader>
+        </Card>
 
-            <Card className="md:col-span-2">
-              <CardHeader>
-                <CardTitle>Movimientos Recientes</CardTitle>
-              </CardHeader>
-              <CardContent>
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+        <Card>
+          <CardHeader>
+            <CardTitle>Saldo Actual</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p className="text-4xl font-bold">
+                {balance !== null ? `$${balance.toLocaleString('es-AR')}` : <Loader2 className="h-8 w-8 animate-spin" />}
+                <span className="text-lg font-normal text-muted-foreground ml-2">ARS</span>
+            </p>
+          </CardContent>
+        </Card>
+      </div>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Movimientos Recientes</CardTitle>
+        </CardHeader>
+        <CardContent>
+            {transactions.length > 0 ? (
                 <div className="space-y-4">
-                  {transactions.map((t, i) => (
-                    <div key={i} className="flex items-center justify-between">
-                      <div className="flex items-center gap-4">
+                    {transactions.map((t) => (
+                    <div key={t.id} className="flex items-center justify-between">
+                        <div className="flex items-center gap-4">
                         <Avatar className="h-10 w-10 bg-muted">
-                           <AvatarFallback>{t.icon}</AvatarFallback>
+                            <AvatarFallback>
+                            {t.type === 'deposit' ? 
+                                <ArrowDownLeft className="h-5 w-5 text-green-500" /> : 
+                                <ArrowUpRight className="h-5 w-5 text-red-500" />}
+                            </AvatarFallback>
                         </Avatar>
                         <div>
-                          <p className="font-medium">{t.description}</p>
-                          <p className="text-sm text-muted-foreground">{t.date}</p>
+                            <p className="font-medium">{t.description}</p>
+                            <p className="text-sm text-muted-foreground">{t.date}</p>
                         </div>
-                      </div>
-                      <p className={`font-semibold ${t.type === 'deposit' ? 'text-green-500' : 'text-foreground'}`}>
+                        </div>
+                        <p className={`font-semibold ${t.type === 'deposit' ? 'text-green-500' : 'text-foreground'}`}>
                         {t.type === 'deposit' ? '+' : '-'}${t.amount.toLocaleString('es-AR')}
-                      </p>
+                        </p>
                     </div>
-                  ))}
+                    ))}
                 </div>
-              </CardContent>
-            </Card>
-          </div>
-
-        </div>
-      </main>
-    </div>
+            ) : (
+                <div className="text-center py-8">
+                    <p className="text-muted-foreground">No hay movimientos recientes.</p>
+                    <p className="text-sm text-muted-foreground">Tu historial de transacciones aparecerá aquí.</p>
+                </div>
+            )}
+        </CardContent>
+      </Card>
+    </>
   );
 }
+

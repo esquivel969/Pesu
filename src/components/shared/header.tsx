@@ -1,3 +1,4 @@
+
 "use client";
 
 import Link from 'next/link';
@@ -11,10 +12,12 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel,
 import { Landmark, LogOut } from 'lucide-react';
 import { Dialog, DialogContent, DialogTrigger } from '@/components/ui/dialog';
 import AuthTabs from '../auth/auth-tabs';
+import { usePathname } from 'next/navigation';
 
 export default function Header() {
   const { user, loading } = useAuth();
   const router = useRouter();
+  const pathname = usePathname();
 
   const handleLogout = async () => {
     await signOut(auth);
@@ -24,6 +27,12 @@ export default function Header() {
   const getInitials = (email: string | null | undefined) => {
     return email ? email.charAt(0).toUpperCase() : 'U';
   };
+  
+  // Do not render header on dashboard pages
+  if (pathname?.startsWith('/dashboard')) {
+    return null;
+  }
+
 
   return (
     <header className="py-4 px-4 md:px-6 bg-card border-b sticky top-0 z-50">
