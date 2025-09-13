@@ -5,7 +5,7 @@ import { useAuth } from '@/hooks/use-auth';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState, useCallback } from 'react';
-import { Loader2, ArrowUpRight, ArrowDownLeft, HandCoins, Wallet, Send, Landmark } from 'lucide-react';
+import { Loader2, ArrowUpRight, ArrowDownLeft, HandCoins, Wallet, Send, Landmark, ShieldAlert } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { db } from '@/lib/firebase';
@@ -14,7 +14,17 @@ import { Button } from '@/components/ui/button';
 import Image from 'next/image';
 import WelcomeBonus from '@/components/dashboard/welcome-bonus';
 import { useToast } from '@/hooks/use-toast';
-import VerifyIdentityAlert from '@/components/dashboard/verify-identity-alert';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from '@/components/ui/alert-dialog';
 
 type Transaction = {
   id: string;
@@ -22,6 +32,39 @@ type Transaction = {
   amount: number;
   description: string;
   date: string;
+}
+
+const VerifyIdentityDialog = ({ children }: { children: React.ReactNode }) => {
+    const router = useRouter();
+    const handleVerification = () => {
+        router.push('/dashboard/settings');
+    };
+
+    return (
+        <AlertDialog>
+        <AlertDialogTrigger asChild>
+            {children}
+        </AlertDialogTrigger>
+        <AlertDialogContent>
+            <AlertDialogHeader>
+            <div className="flex justify-center">
+                <ShieldAlert className="h-12 w-12 text-yellow-500" />
+            </div>
+            <AlertDialogTitle className="text-center text-xl pt-2">Verificación de Identidad Requerida</AlertDialogTitle>
+            <AlertDialogDescription className="text-center pt-2">
+                Para proteger tu cuenta, necesitamos que verifiques tu identidad antes de poder realizar operaciones. 
+                Puedes hacerlo desde la sección de configuración.
+            </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter className="sm:justify-center">
+            <AlertDialogCancel>Más tarde</AlertDialogCancel>
+            <AlertDialogAction asChild>
+                <Button onClick={handleVerification}>Verificar ahora</Button>
+            </AlertDialogAction>
+            </AlertDialogFooter>
+        </AlertDialogContent>
+        </AlertDialog>
+    );
 }
 
 export default function DashboardPage() {
@@ -159,20 +202,24 @@ export default function DashboardPage() {
             </CardHeader>
             <CardContent>
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
-                    <VerifyIdentityAlert>
+                    <VerifyIdentityDialog>
                         <Button variant="outline" className="flex flex-col h-20 w-full justify-center items-center text-xs">
                             <Landmark className="h-6 w-6 mb-1"/>
                             <span>Depositar</span>
                         </Button>
+                    </VerifyIdentityDialog>
+                    <VerifyIdentityDialog>
                         <Button variant="outline" className="flex flex-col h-20 w-full justify-center items-center text-xs">
                             <Send className="h-6 w-6 mb-1"/>
                             <span>Transferir</span>
                         </Button>
+                    </VerifyIdentityDialog>
+                    <VerifyIdentityDialog>
                          <Button variant="outline" className="flex flex-col h-20 w-full justify-center items-center text-xs">
                             <Wallet className="h-6 w-6 mb-1"/>
                             <span>Pagar</span>
                         </Button>
-                    </VerifyIdentityAlert>
+                    </VerifyIdentityDialog>
                      <Link href="/dashboard/loans" className="w-full">
                          <Button variant="outline" className="flex flex-col h-20 w-full justify-center items-center text-xs">
                             <HandCoins className="h-6 w-6 mb-1"/>
@@ -272,4 +319,5 @@ export default function DashboardPage() {
         </div>
     </>
   );
-}
+
+    
