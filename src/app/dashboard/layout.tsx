@@ -169,38 +169,24 @@ export default function DashboardLayout({
             {children}
           </main>
           <nav className="fixed bottom-0 left-0 right-0 z-10 border-t bg-background md:hidden">
-            <div className="grid h-16 grid-cols-5 items-center">
+            <div className="grid h-16 grid-cols-5 items-center justify-items-center">
               {navItems.map((item) => (
                 <Link
                   key={item.label}
                   href={item.href}
-                  className={`flex flex-col items-center justify-center gap-1 text-xs transition-colors hover:text-foreground ${
+                  className={`flex h-12 w-12 flex-col items-center justify-center gap-1 text-xs transition-colors hover:text-foreground ${
                     pathname === item.href ? 'text-primary' : 'text-muted-foreground'
                   }`}
                 >
                   <item.icon className="h-4 w-4" />
-                  <span>{item.label}</span>
+                  <span className="sr-only">{item.label}</span>
                 </Link>
               ))}
-               <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <button className="flex flex-col items-center justify-center gap-1 text-xs text-muted-foreground">
-                    <Bell className="h-4 w-4" />
-                    <span>Avisos</span>
-                  </button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-80 mb-2">
-                    <DropdownMenuLabel>Notificaciones</DropdownMenuLabel>
-                    <DropdownMenuSeparator />
-                     {notifications.map((notification, index) => (
-                        <NotificationItem key={index} notification={notification} />
-                    ))}
-                </DropdownMenuContent>
-              </DropdownMenu>
+              
                {user && (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <button className="flex flex-col items-center justify-center gap-1 text-xs text-muted-foreground">
+                  <button className="flex flex-col items-center justify-center text-xs text-muted-foreground h-12 w-12">
                      <Avatar className="h-6 w-6">
                       <AvatarImage src={user.photoURL || ''} alt={user.displayName || user.email || ''} />
                       <AvatarFallback>{getInitials(user.email)}</AvatarFallback>

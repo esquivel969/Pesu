@@ -27,7 +27,9 @@ export default function VerifyIdentityAlert({ children }: { children: React.Reac
   return (
     <AlertDialog>
       <AlertDialogTrigger asChild>
-        {children}
+        <div className="grid grid-cols-subgrid col-span-3 gap-2">
+            {children}
+        </div>
       </AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>

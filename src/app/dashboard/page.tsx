@@ -2,9 +2,10 @@
 "use client";
 
 import { useAuth } from '@/hooks/use-auth';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState, useCallback } from 'react';
-import { Loader2, ArrowUpRight, ArrowDownLeft, PieChart, Wallet, Send, Landmark } from 'lucide-react';
+import { Loader2, ArrowUpRight, ArrowDownLeft, HandCoins, Wallet, Send, Landmark } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { db } from '@/lib/firebase';
@@ -157,26 +158,30 @@ export default function DashboardPage() {
                 <CardDescription>Operaciones a un toque.</CardDescription>
             </CardHeader>
             <CardContent>
-              <VerifyIdentityAlert>
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
-                    <Button variant="outline" className="flex flex-col h-20 w-full justify-center items-center text-xs">
-                        <Landmark className="h-6 w-6 mb-1"/>
-                        <span>Depositar</span>
-                    </Button>
-                    <Button variant="outline" className="flex flex-col h-20 w-full justify-center items-center text-xs">
-                        <Send className="h-6 w-6 mb-1"/>
-                        <span>Transferir</span>
-                    </Button>
-                     <Button variant="outline" className="flex flex-col h-20 w-full justify-center items-center text-xs">
-                        <Wallet className="h-6 w-6 mb-1"/>
-                        <span>Pagar</span>
-                    </Button>
-                     <Button variant="outline" className="flex flex-col h-20 w-full justify-center items-center text-xs">
-                        <PieChart className="h-6 w-6 mb-1"/>
-                        <span>Analizar</span>
-                    </Button>
+                    <VerifyIdentityAlert>
+                      <>
+                        <Button variant="outline" className="flex flex-col h-20 w-full justify-center items-center text-xs">
+                            <Landmark className="h-6 w-6 mb-1"/>
+                            <span>Depositar</span>
+                        </Button>
+                        <Button variant="outline" className="flex flex-col h-20 w-full justify-center items-center text-xs">
+                            <Send className="h-6 w-6 mb-1"/>
+                            <span>Transferir</span>
+                        </Button>
+                         <Button variant="outline" className="flex flex-col h-20 w-full justify-center items-center text-xs">
+                            <Wallet className="h-6 w-6 mb-1"/>
+                            <span>Pagar</span>
+                        </Button>
+                      </>
+                    </VerifyIdentityAlert>
+                     <Link href="/dashboard/loans" className="w-full">
+                         <Button variant="outline" className="flex flex-col h-20 w-full justify-center items-center text-xs">
+                            <HandCoins className="h-6 w-6 mb-1"/>
+                            <span>Préstamos</span>
+                        </Button>
+                     </Link>
                 </div>
-              </VerifyIdentityAlert>
             </CardContent>
         </Card>
       </div>
