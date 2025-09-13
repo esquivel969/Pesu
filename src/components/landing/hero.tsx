@@ -10,12 +10,12 @@ export default function Hero() {
   return (
     <section className="relative h-[calc(100vh-80px)] flex items-center justify-center text-center text-white">
       <Image
-        src="https://picsum.photos/seed/mountain-landscape/1920/1080"
+        src="https://picsum.photos/seed/dark-forest/1920/1080"
         alt="Scenic landscape"
         fill
         sizes="100vw"
         className="object-cover -z-20"
-        data-ai-hint="landscape background"
+        data-ai-hint="dark elegant landscape"
         priority
       />
       <div className="absolute inset-0 bg-black/50 -z-10" />
