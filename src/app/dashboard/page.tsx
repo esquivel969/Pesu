@@ -221,7 +221,7 @@ export default function DashboardPage() {
                         </Button>
                     </VerifyIdentityDialog>
                      <Link href="/dashboard/loans" className="w-full">
-                         <Button variant="outline" className="flex flex-col h-20 w-full justify-center items-center text-xs">
+                         <Button variant="default" className="flex flex-col h-20 w-full justify-center items-center text-xs">
                             <HandCoins className="h-6 w-6 mb-1"/>
                             <span>Préstamos</span>
                         </Button>
@@ -319,5 +319,3 @@ export default function DashboardPage() {
         </div>
     </>
   );
-
-    
