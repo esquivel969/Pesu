@@ -8,7 +8,7 @@ import * as z from 'zod';
 import { useRouter } from 'next/navigation';
 import { createUserWithEmailAndPassword, updateProfile } from 'firebase/auth';
 import { auth, db } from '@/lib/firebase';
-import { doc, setDoc, serverTimestamp } from "firebase/firestore"; 
+import { doc, setDoc, writeBatch, serverTimestamp, collection } from "firebase/firestore"; 
 
 import { Button } from '@/components/ui/button';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
@@ -72,28 +72,46 @@ export default function SignupForm() {
       const userCredential = await createUserWithEmailAndPassword(auth, values.email, values.password);
       const user = userCredential.user;
       const displayName = `${values.firstName} ${values.lastName}`;
+      const welcomeBonus = 10000;
 
       await updateProfile(user, {
         displayName: displayName
       });
 
-      // Create a document for the new user in Firestore
-      await setDoc(doc(db, "users", user.uid), {
+      // Use a batch write to create user doc and first transaction atomically
+      const batch = writeBatch(db);
+      
+      // 1. Create the user document
+      const userDocRef = doc(db, "users", user.uid);
+      batch.set(userDocRef, {
         uid: user.uid,
         displayName: displayName,
         email: user.email,
-        balance: 0,
+        balance: welcomeBonus, // Set initial balance to 10000
         createdAt: serverTimestamp(),
       });
+
+      // 2. Create the welcome bonus transaction
+      const transactionDocRef = doc(collection(db, "users", user.uid, "transactions"));
+      batch.set(transactionDocRef, {
+        amount: welcomeBonus,
+        date: serverTimestamp(),
+        description: "Bono de Bienvenida",
+        type: "deposit",
+      });
+      
+      // Commit the batch
+      await batch.commit();
       
       toast({
         title: '¡Cuenta creada!',
-        description: 'Bienvenido a PesoPal. Te estamos redirigiendo.',
+        description: 'Bienvenido a PesoPal. ¡Hemos acreditado $10.000 a tu cuenta!',
       });
 
       router.push('/dashboard');
 
     } catch (error: any) {
+      console.error(error);
       const errorCode = error.code;
       let errorMessage = 'Ocurrió un error al crear la cuenta.';
       if (errorCode === 'auth/email-already-in-use') {

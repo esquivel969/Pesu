@@ -4,10 +4,10 @@
 import { useAuth } from '@/hooks/use-auth';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { Loader2, ArrowUpRight, ArrowDownLeft, Info } from 'lucide-react';
+import { Loader2, ArrowUpRight, ArrowDownLeft, Gift } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
-import { auth, db } from '@/lib/firebase';
+import { db } from '@/lib/firebase';
 import { doc, getDoc, collection, getDocs, orderBy, query, limit } from "firebase/firestore";
 
 type Transaction = {
@@ -24,6 +24,7 @@ export default function DashboardPage() {
   const [balance, setBalance] = useState<number | null>(null);
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [loading, setLoading] = useState(true);
+  const [isNewUser, setIsNewUser] = useState(false);
 
   useEffect(() => {
     if (!authLoading && !user) {
@@ -42,7 +43,6 @@ export default function DashboardPage() {
           if (userDocSnap.exists()) {
             setBalance(userDocSnap.data().balance);
           } else {
-            // Handle case where user doc might not exist yet
             setBalance(0);
           }
 
@@ -58,15 +58,18 @@ export default function DashboardPage() {
               type: data.type,
               amount: data.amount,
               description: data.description,
-              // Format date nicely, assuming it's a Firestore Timestamp
               date: data.date.toDate().toLocaleDateString('es-AR', { day: 'numeric', month: 'short' })
             });
           });
           setTransactions(fetchedTransactions);
+          
+          // Check if it's a new user by seeing if there's only one transaction (the bonus)
+          if (fetchedTransactions.length === 1 && fetchedTransactions[0].description === "Bono de Bienvenida") {
+            setIsNewUser(true);
+          }
 
         } catch (error) {
           console.error("Error fetching user data:", error);
-          // Optionally set an error state to show in the UI
         } finally {
           setLoading(false);
         }
@@ -90,15 +93,18 @@ export default function DashboardPage() {
           <h1 className="text-lg font-semibold md:text-2xl">Resumen</h1>
       </div>
 
-       <Card className="bg-gradient-to-r from-primary/90 to-accent/90 border-none text-primary-foreground shadow-lg">
-        <CardHeader className="flex flex-row items-center gap-4">
-            <Info className="h-8 w-8" />
-            <div>
-            <CardTitle className="text-xl">Bono de Bienvenida en camino</CardTitle>
-            <CardDescription className="text-primary-foreground/80">Estamos procesando tu regalo de bienvenida de $10,000 ARS.</CardDescription>
-            </div>
-        </CardHeader>
-        </Card>
+       {isNewUser && (
+         <Card className="bg-gradient-to-r from-primary/90 to-accent/90 border-none text-primary-foreground shadow-lg">
+          <CardHeader className="flex flex-row items-center gap-4">
+              <Gift className="h-8 w-8" />
+              <div>
+              <CardTitle className="text-xl">¡Bienvenido a PesoPal!</CardTitle>
+              <CardDescription className="text-primary-foreground/80">Hemos acreditado un bono de $10,000 ARS en tu cuenta.</CardDescription>
+              </div>
+          </CardHeader>
+          </Card>
+       )}
+
 
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         <Card>
@@ -153,4 +159,3 @@ export default function DashboardPage() {
     </>
   );
 }
-
