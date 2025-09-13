@@ -41,7 +41,7 @@ export default function NotificationItem({ notification }: NotificationItemProps
         </DropdownMenuItem>
       </DialogTrigger>
       <DialogContent className="sm:max-w-md bg-transparent p-0 border-none shadow-2xl rounded-2xl">
-        <div className="p-1 bg-gradient-to-br from-primary via-accent to-primary/50 rounded-2xl">
+        <div className="p-1 bg-gradient-to-br from-primary via-accent to-primary/50 rounded-2xl bg-[length:200%_200%] animate-gradient-move">
           <div className="bg-card rounded-xl">
             <DialogHeader className="items-center text-center p-6 pb-4">
               <div className="p-3 bg-primary/10 rounded-full mb-2">
