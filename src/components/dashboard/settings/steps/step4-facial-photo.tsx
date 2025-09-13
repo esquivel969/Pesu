@@ -57,6 +57,10 @@ export default function Step4FacialPhoto({ onNext, onBack }: Step4Props) {
             photo.width = video.videoWidth;
             photo.height = video.videoHeight;
             const context = photo.getContext('2d');
+            
+            // Flip the context horizontally to counteract the CSS flip
+            context?.translate(video.videoWidth, 0);
+            context?.scale(-1, 1);
             context?.drawImage(video, 0, 0, video.videoWidth, video.videoHeight);
             
             // Simulate processing
@@ -145,7 +149,7 @@ export default function Step4FacialPhoto({ onNext, onBack }: Step4Props) {
             >
                 <video 
                     ref={videoRef} 
-                    className="absolute inset-0 w-full h-full object-cover"
+                    className="absolute inset-0 w-full h-full object-cover -scale-x-100"
                     autoPlay 
                     muted 
                     playsInline

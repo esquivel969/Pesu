@@ -184,7 +184,7 @@ export default function Step3FacialVerification({ onNext, onBack }: Step3Props) 
             >
                 <video 
                     ref={videoRef} 
-                    className="absolute inset-0 w-full h-full object-cover"
+                    className="absolute inset-0 w-full h-full object-cover -scale-x-100"
                     autoPlay 
                     muted 
                     playsInline
