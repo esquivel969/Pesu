@@ -5,7 +5,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { useRouter } from 'next/navigation';
-import { createUserWithEmailAndPassword } from 'firebase/auth';
+import { createUserWithEmailAndPassword, updateProfile } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
 import { checkFraud } from '@/app/actions/auth-actions';
 import { useAuth } from '@/hooks/use-auth';
@@ -19,6 +19,9 @@ import { Landmark, Loader2 } from 'lucide-react';
 import Link from 'next/link';
 
 const formSchema = z.object({
+  firstName: z.string().min(1, { message: 'El nombre es obligatorio.' }),
+  lastName: z.string().min(1, { message: 'El apellido es obligatorio.' }),
+  birthDate: z.string().regex(/^(0[1-9]|[12][0-9]|3[01])\/(0[1-9]|1[0-2])\/\d{4}$/, { message: 'Fecha inválida. Usa DD/MM/AAAA.' }),
   email: z.string().email({ message: 'Por favor, introduce un email válido.' }),
   password: z.string().min(6, { message: 'La contraseña debe tener al menos 6 caracteres.' }),
 });
@@ -28,10 +31,14 @@ export default function SignupForm() {
   const { toast } = useToast();
   const [isLoading, setIsLoading] = useState(false);
   const { user, loading } = useAuth();
+  const [birthDateValue, setBirthDateValue] = useState('');
   
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
+      firstName: '',
+      lastName: '',
+      birthDate: '',
       email: '',
       password: '',
     },
@@ -42,6 +49,18 @@ export default function SignupForm() {
       router.push('/dashboard');
     }
   }, [user, loading, router]);
+  
+  const handleBirthDateChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    let value = e.target.value.replace(/\D/g, '');
+    if (value.length > 2) {
+      value = `${value.slice(0, 2)}/${value.slice(2)}`;
+    }
+    if (value.length > 5) {
+      value = `${value.slice(0, 5)}/${value.slice(5, 9)}`;
+    }
+    setBirthDateValue(value);
+    form.setValue('birthDate', value);
+  };
 
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
@@ -61,7 +80,10 @@ export default function SignupForm() {
       }
 
       // 2. Create user in Firebase
-      await createUserWithEmailAndPassword(auth, values.email, values.password);
+      const userCredential = await createUserWithEmailAndPassword(auth, values.email, values.password);
+      await updateProfile(userCredential.user, {
+        displayName: `${values.firstName} ${values.lastName}`
+      });
       
       toast({
         title: '¡Cuenta creada!',
@@ -95,16 +117,62 @@ export default function SignupForm() {
 
   return (
     <Card className="w-full max-w-md shadow-none border-0 bg-transparent">
-      <CardHeader className="text-center">
+       <CardHeader className="text-center">
         <Link href="/" className="mx-auto mb-4">
             <Landmark className="h-12 w-12 text-primary" />
         </Link>
         <CardTitle className="text-2xl">Crea tu cuenta en PesoPal</CardTitle>
         <CardDescription>Empieza a disfrutar de los beneficios exclusivos.</CardDescription>
       </CardHeader>
-      <CardContent>
+      <CardContent className="max-h-[70vh] overflow-y-auto">
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+            <div className="grid grid-cols-2 gap-4">
+              <FormField
+                control={form.control}
+                name="firstName"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Nombre</FormLabel>
+                    <FormControl>
+                      <Input {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="lastName"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Apellido</FormLabel>
+                    <FormControl>
+                      <Input {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+             <FormField
+                control={form.control}
+                name="birthDate"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Fecha de nacimiento</FormLabel>
+                    <FormControl>
+                      <Input 
+                        placeholder="DD/MM/AAAA" 
+                        {...field} 
+                        value={birthDateValue}
+                        onChange={handleBirthDateChange}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
             <FormField
               control={form.control}
               name="email"
