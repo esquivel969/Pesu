@@ -21,13 +21,15 @@ const formSchema = z.object({
   email: z.string().email(),
 });
 
+type Step1Props = {
+    onNext: () => void;
+};
 
-export default function ProfileForm() {
+export default function Step1PersonalData({ onNext }: Step1Props) {
     const { user } = useAuth();
     const { toast } = useToast();
     const [isLoading, setIsLoading] = useState(false);
     
-    // Preview image state is no longer needed as we removed the upload functionality
     const previewImage = user?.photoURL || null;
 
     const form = useForm<z.infer<typeof formSchema>>({
@@ -53,26 +55,24 @@ export default function ProfileForm() {
         return email ? email.charAt(0).toUpperCase() : 'U';
     };
 
-    // Image change handler is no longer needed
-    // const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => { ... };
-
     async function onSubmit(values: z.infer<typeof formSchema>) {
         setIsLoading(true);
-        // Simulate API call
-        await new Promise(resolve => setTimeout(resolve, 1500));
+        // Simulate API call to save data
+        await new Promise(resolve => setTimeout(resolve, 1000));
         console.log(values);
         toast({
-            title: 'Perfil actualizado',
-            description: 'Tus datos se han guardado correctamente.',
+            title: 'Datos guardados',
+            description: 'Tu información personal se ha guardado.',
         });
         setIsLoading(false);
+        onNext();
     }
 
     return (
-        <Card>
+        <Card className="bg-card/80 backdrop-blur-sm border-white/20 text-card-foreground">
             <CardHeader>
-                <CardTitle>Información Personal</CardTitle>
-                <CardDescription>Actualiza los datos de tu perfil. Tu email no se puede modificar.</CardDescription>
+                <CardTitle>Paso 1: Tus Datos</CardTitle>
+                <CardDescription>Revisa que tu información personal sea correcta. Tu email no se puede modificar.</CardDescription>
             </CardHeader>
              <Form {...form}>
                 <form onSubmit={form.handleSubmit(onSubmit)}>
@@ -84,6 +84,7 @@ export default function ProfileForm() {
                             </Avatar>
                              <div>
                                 <Badge variant="destructive">No verificado</Badge>
+                                <p className="text-xs text-muted-foreground mt-1">Completa los siguientes pasos para verificar tu identidad.</p>
                             </div>
                         </div>
 
@@ -129,10 +130,10 @@ export default function ProfileForm() {
                             )}
                         />
                     </CardContent>
-                    <CardFooter className="border-t px-6 py-4">
+                    <CardFooter className="border-t border-white/10 px-6 py-4 flex justify-end">
                         <Button type="submit" disabled={isLoading}>
                              {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                            Guardar cambios
+                            Siguiente
                         </Button>
                     </CardFooter>
                 </form>
