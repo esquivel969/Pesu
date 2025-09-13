@@ -88,7 +88,7 @@ export default function DashboardLayout({
     <TooltipProvider>
       <div className="grid min-h-screen w-full md:grid-cols-[80px_1fr]">
         <aside className="hidden h-full flex-col border-r bg-background sm:flex">
-          <div className="flex flex-col items-center gap-4 px-2 py-4">
+          <nav className="flex flex-col items-center gap-4 px-2 py-4">
             <Link
               href="/dashboard"
               className="group flex h-12 w-12 shrink-0 items-center justify-center gap-2 rounded-full bg-primary text-lg font-semibold text-primary-foreground"
@@ -96,8 +96,7 @@ export default function DashboardLayout({
               <Package2 className="h-6 w-6 transition-all group-hover:scale-110" />
               <span className="sr-only">PesoPal</span>
             </Link>
-            <nav className="flex flex-col items-center gap-3">
-              {navItems.map((item) => (
+            {navItems.map((item) => (
                 <Tooltip key={item.label}>
                   <TooltipTrigger asChild>
                     <Link
@@ -113,8 +112,7 @@ export default function DashboardLayout({
                   <TooltipContent side="right">{item.label}</TooltipContent>
                 </Tooltip>
               ))}
-            </nav>
-          </div>
+          </nav>
           <div className="mt-auto flex flex-col items-center gap-4 px-2 py-4">
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
@@ -240,5 +238,3 @@ export default function DashboardLayout({
     </TooltipProvider>
   );
 }
-
-  
