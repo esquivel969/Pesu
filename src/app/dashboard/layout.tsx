@@ -12,6 +12,7 @@ import {
   CreditCard,
   Percent,
   Film,
+  User,
 } from 'lucide-react';
 
 import { Badge } from '@/components/ui/badge';
@@ -29,6 +30,7 @@ import { auth } from '@/lib/firebase';
 import { signOut } from 'firebase/auth';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import NotificationItem from '@/components/dashboard/notification-item';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
 const navItems = [
     { href: '/dashboard', icon: Home, label: 'Resumen' },
@@ -83,69 +85,160 @@ export default function DashboardLayout({
   };
 
   return (
-    <div className="flex flex-col min-h-screen w-full">
-        <header className="flex h-14 items-center gap-4 border-b bg-muted/40 px-4 lg:h-[60px] lg:px-6 sticky top-0 z-30">
-          <Link href="/dashboard" className="flex items-center gap-2 font-semibold">
-            <Package2 className="h-6 w-6" />
-            <span className="">PesoPal</span>
-          </Link>
-          <div className="w-full flex-1">
-            {/* Optional: Add a search bar or other header content here */}
+    <TooltipProvider>
+      <div className="grid min-h-screen w-full md:grid-cols-[80px_1fr]">
+        <aside className="hidden h-full flex-col border-r bg-background sm:flex">
+          <div className="flex flex-col items-center gap-4 px-2 py-4">
+            <Link
+              href="/dashboard"
+              className="group flex h-12 w-12 shrink-0 items-center justify-center gap-2 rounded-full bg-primary text-lg font-semibold text-primary-foreground"
+            >
+              <Package2 className="h-6 w-6 transition-all group-hover:scale-110" />
+              <span className="sr-only">PesoPal</span>
+            </Link>
+            <nav className="flex flex-col items-center gap-3">
+              {navItems.map((item) => (
+                <Tooltip key={item.label}>
+                  <TooltipTrigger asChild>
+                    <Link
+                      href={item.href}
+                      className={`flex h-10 w-10 items-center justify-center rounded-lg transition-colors hover:text-foreground ${
+                        pathname === item.href ? 'bg-muted text-foreground' : 'text-muted-foreground'
+                      }`}
+                    >
+                      <item.icon className="h-5 w-5" />
+                      <span className="sr-only">{item.label}</span>
+                    </Link>
+                  </TooltipTrigger>
+                  <TooltipContent side="right">{item.label}</TooltipContent>
+                </Tooltip>
+              ))}
+            </nav>
           </div>
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="icon" className="relative">
-                     <Bell className="h-5 w-5" />
-                     <Badge className="absolute -top-1 -right-1 h-4 w-4 justify-center p-0 text-xs">
-                        {notifications.length}
-                     </Badge>
-                     <span className="sr-only">Toggle notifications</span>
-                </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-80">
-                <DropdownMenuLabel>Notificaciones</DropdownMenuLabel>
-                <DropdownMenuSeparator />
-                 {notifications.map((notification, index) => (
-                    <NotificationItem key={index} notification={notification} />
-                ))}
-            </DropdownMenuContent>
-          </DropdownMenu>
-            {user && (
-                 <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                        <Button variant="secondary" size="icon" className="rounded-full">
-                        <Avatar className="h-8 w-8">
-                            <AvatarImage src={user.photoURL || ''} alt={user.displayName || user.email || ''} />
-                            <AvatarFallback>{getInitials(user.email)}</AvatarFallback>
-                        </Avatar>
-                        <span className="sr-only">Toggle user menu</span>
-                        </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end">
-                        <DropdownMenuLabel>
-                             <div className="flex flex-col space-y-1">
-                                <p className="text-sm font-medium leading-none">
-                                {user.displayName || 'Usuario'}
-                                </p>
-                                <p className="text-xs leading-none text-muted-foreground">
-                                {user.email}
-                                </p>
-                            </div>
-                        </DropdownMenuLabel>
-                        <DropdownMenuSeparator />
-                        <DropdownMenuItem onClick={() => router.push('/dashboard')}>Resumen</DropdownMenuItem>
-                        <DropdownMenuItem onClick={() => router.push('/dashboard/investments')}>Inversiones</DropdownMenuItem>
-                        <DropdownMenuItem onClick={() => router.push('/dashboard/settings')}>Configuración</DropdownMenuItem>
-                        <DropdownMenuSeparator />
-                        <DropdownMenuItem onClick={handleLogout}>Cerrar sesión</DropdownMenuItem>
-                    </DropdownMenuContent>
-                </DropdownMenu>
-            )}
+          <div className="mt-auto flex flex-col items-center gap-4 px-2 py-4">
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" size="icon" className="relative h-10 w-10">
+                       <Bell className="h-5 w-5" />
+                       <Badge className="absolute -top-1 -right-1 h-4 w-4 justify-center p-0 text-xs">
+                          {notifications.length}
+                       </Badge>
+                       <span className="sr-only">Notificaciones</span>
+                  </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent side="right" align="end" className="w-80">
+                  <DropdownMenuLabel>Notificaciones</DropdownMenuLabel>
+                  <DropdownMenuSeparator />
+                   {notifications.map((notification, index) => (
+                      <NotificationItem key={index} notification={notification} />
+                  ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
 
-        </header>
-        <main className="flex flex-1 flex-col gap-4 p-4 lg:gap-6 lg:p-6 bg-background">
-          {children}
-        </main>
-    </div>
+            {user && (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" size="icon" className="rounded-full h-10 w-10">
+                    <Avatar className="h-8 w-8">
+                      <AvatarImage src={user.photoURL || ''} alt={user.displayName || user.email || ''} />
+                      <AvatarFallback>{getInitials(user.email)}</AvatarFallback>
+                    </Avatar>
+                    <span className="sr-only">Menú de usuario</span>
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent side="right" align="end">
+                  <DropdownMenuLabel>
+                    <div className="flex flex-col space-y-1">
+                      <p className="text-sm font-medium leading-none">{user.displayName || 'Usuario'}</p>
+                      <p className="text-xs leading-none text-muted-foreground">{user.email}</p>
+                    </div>
+                  </DropdownMenuLabel>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem onClick={() => router.push('/dashboard/settings')}>Configuración</DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem onClick={handleLogout}>Cerrar sesión</DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            )}
+          </div>
+        </aside>
+        <div className="flex flex-col">
+          <header className="flex h-14 items-center justify-between gap-4 border-b bg-muted/40 px-4 sm:hidden">
+            <Link href="/dashboard" className="flex items-center gap-2 font-semibold">
+              <Package2 className="h-6 w-6" />
+              <span>PesoPal</span>
+            </Link>
+            {user && (
+              <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                      <Button variant="secondary" size="icon" className="rounded-full">
+                      <Avatar className="h-8 w-8">
+                          <AvatarImage src={user.photoURL || ''} alt={user.displayName || user.email || ''} />
+                          <AvatarFallback>{getInitials(user.email)}</AvatarFallback>
+                      </Avatar>
+                      <span className="sr-only">Toggle user menu</span>
+                      </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end">
+                      <DropdownMenuLabel>
+                           <div className="flex flex-col space-y-1">
+                              <p className="text-sm font-medium leading-none">
+                              {user.displayName || 'Usuario'}
+                              </p>
+                              <p className="text-xs leading-none text-muted-foreground">
+                              {user.email}
+                              </p>
+                          </div>
+                      </DropdownMenuLabel>
+                      <DropdownMenuSeparator />
+                      <DropdownMenuItem onClick={() => router.push('/dashboard')}>Resumen</DropdownMenuItem>
+                      <DropdownMenuItem onClick={() => router.push('/dashboard/investments')}>Inversiones</DropdownMenuItem>
+                      <DropdownMenuItem onClick={() => router.push('/dashboard/settings')}>Configuración</DropdownMenuItem>
+                      <DropdownMenuSeparator />
+                      <DropdownMenuItem onClick={handleLogout}>Cerrar sesión</DropdownMenuItem>
+                  </DropdownMenuContent>
+              </DropdownMenu>
+            )}
+          </header>
+          <main className="flex flex-1 flex-col gap-4 p-4 lg:gap-6 lg:p-6 bg-background overflow-auto">
+            {children}
+          </main>
+           {/* Mobile Bottom Nav */}
+          <nav className="fixed bottom-0 left-0 right-0 z-10 border-t bg-background sm:hidden">
+            <div className="grid h-16 grid-cols-4 items-center">
+              {navItems.map((item) => (
+                <Link
+                  key={item.label}
+                  href={item.href}
+                  className={`flex flex-col items-center justify-center gap-1 text-xs transition-colors hover:text-foreground ${
+                    pathname === item.href ? 'text-primary' : 'text-muted-foreground'
+                  }`}
+                >
+                  <item.icon className="h-5 w-5" />
+                  <span>{item.label}</span>
+                </Link>
+              ))}
+               <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <button className="flex flex-col items-center justify-center gap-1 text-xs text-muted-foreground">
+                    <Bell className="h-5 w-5" />
+                    <span>Avisos</span>
+                  </button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-80 mb-2">
+                    <DropdownMenuLabel>Notificaciones</DropdownMenuLabel>
+                    <DropdownMenuSeparator />
+                     {notifications.map((notification, index) => (
+                        <NotificationItem key={index} notification={notification} />
+                    ))}
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </div>
+          </nav>
+        </div>
+      </div>
+    </TooltipProvider>
   );
 }
+
+  
