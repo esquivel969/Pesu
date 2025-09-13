@@ -4,11 +4,13 @@
 import { useAuth } from '@/hooks/use-auth';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { Loader2, ArrowUpRight, ArrowDownLeft, Gift } from 'lucide-react';
+import { Loader2, ArrowUpRight, ArrowDownLeft, Gift, Landmark, Send, Wallet, PieChart, LineChart } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { db } from '@/lib/firebase';
 import { doc, getDoc, collection, getDocs, orderBy, query, limit } from "firebase/firestore";
+import { Button } from '@/components/ui/button';
+import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis } from 'recharts';
 
 type Transaction = {
   id: string;
@@ -17,6 +19,12 @@ type Transaction = {
   description: string;
   date: string;
 }
+
+const investmentData = [
+  { name: 'Acciones', value: 45000 },
+  { name: 'CEDEARs', value: 30000 },
+  { name: 'Cripto', value: 25000 },
+];
 
 export default function DashboardPage() {
   const { user, loading: authLoading } = useAuth();
@@ -63,9 +71,10 @@ export default function DashboardPage() {
           });
           setTransactions(fetchedTransactions);
           
-          // Check if it's a new user by seeing if there's only one transaction (the bonus)
           if (fetchedTransactions.length === 1 && fetchedTransactions[0].description === "Bono de Bienvenida") {
             setIsNewUser(true);
+          } else {
+            setIsNewUser(false);
           }
 
         } catch (error) {
@@ -106,56 +115,109 @@ export default function DashboardPage() {
        )}
 
 
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-        <Card>
+      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <Card className="lg:col-span-1">
           <CardHeader>
             <CardTitle>Saldo Actual</CardTitle>
+            <CardDescription>Disponible en tu cuenta.</CardDescription>
           </CardHeader>
           <CardContent>
             <p className="text-4xl font-bold">
                 {balance !== null ? `$${balance.toLocaleString('es-AR')}` : <Loader2 className="h-8 w-8 animate-spin" />}
-                <span className="text-lg font-normal text-muted-foreground ml-2">ARS</span>
             </p>
           </CardContent>
         </Card>
+        
+        <Card className="lg:col-span-2">
+            <CardHeader>
+                <CardTitle>Acciones Rápidas</CardTitle>
+                <CardDescription>Tus operaciones más frecuentes a un toque.</CardDescription>
+            </CardHeader>
+            <CardContent className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <Button variant="outline" className="flex flex-col h-24 w-full">
+                    <Landmark className="h-8 w-8 mb-2"/>
+                    <span>Depositar</span>
+                </Button>
+                <Button variant="outline" className="flex flex-col h-24 w-full">
+                    <Send className="h-8 w-8 mb-2"/>
+                    <span>Transferir</span>
+                </Button>
+                 <Button variant="outline" className="flex flex-col h-24 w-full">
+                    <Wallet className="h-8 w-8 mb-2"/>
+                    <span>Pagar</span>
+                </Button>
+                 <Button variant="outline" className="flex flex-col h-24 w-full">
+                    <PieChart className="h-8 w-8 mb-2"/>
+                    <span>Analizar</span>
+                </Button>
+            </CardContent>
+        </Card>
       </div>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Movimientos Recientes</CardTitle>
-        </CardHeader>
-        <CardContent>
-            {transactions.length > 0 ? (
-                <div className="space-y-4">
-                    {transactions.map((t) => (
-                    <div key={t.id} className="flex items-center justify-between">
-                        <div className="flex items-center gap-4">
-                        <Avatar className="h-10 w-10 bg-muted">
-                            <AvatarFallback>
-                            {t.type === 'deposit' ? 
-                                <ArrowDownLeft className="h-5 w-5 text-green-500" /> : 
-                                <ArrowUpRight className="h-5 w-5 text-red-500" />}
-                            </AvatarFallback>
-                        </Avatar>
-                        <div>
-                            <p className="font-medium">{t.description}</p>
-                            <p className="text-sm text-muted-foreground">{t.date}</p>
+       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            <Card className="lg:col-span-2">
+                <CardHeader>
+                <CardTitle>Movimientos Recientes</CardTitle>
+                </CardHeader>
+                <CardContent>
+                    {transactions.length > 0 ? (
+                        <div className="space-y-4">
+                            {transactions.map((t) => (
+                            <div key={t.id} className="flex items-center justify-between">
+                                <div className="flex items-center gap-4">
+                                <Avatar className="h-10 w-10 bg-muted">
+                                    <AvatarFallback>
+                                    {t.type === 'deposit' ? 
+                                        <ArrowDownLeft className="h-5 w-5 text-green-500" /> : 
+                                        <ArrowUpRight className="h-5 w-5 text-red-500" />}
+                                    </AvatarFallback>
+                                </Avatar>
+                                <div>
+                                    <p className="font-medium">{t.description}</p>
+                                    <p className="text-sm text-muted-foreground">{t.date}</p>
+                                </div>
+                                </div>
+                                <p className={`font-semibold ${t.type === 'deposit' ? 'text-green-500' : 'text-foreground'}`}>
+                                {t.type === 'deposit' ? '+' : '-'}${t.amount.toLocaleString('es-AR')}
+                                </p>
+                            </div>
+                            ))}
                         </div>
+                    ) : (
+                        <div className="text-center py-8">
+                            <p className="text-muted-foreground">No hay movimientos recientes.</p>
+                            <p className="text-sm text-muted-foreground">Tu historial de transacciones aparecerá aquí.</p>
                         </div>
-                        <p className={`font-semibold ${t.type === 'deposit' ? 'text-green-500' : 'text-foreground'}`}>
-                        {t.type === 'deposit' ? '+' : '-'}${t.amount.toLocaleString('es-AR')}
-                        </p>
+                    )}
+                </CardContent>
+            </Card>
+
+             <Card>
+                <CardHeader>
+                    <CardTitle>Resumen de Inversiones</CardTitle>
+                    <CardDescription>Tu cartera de un vistazo.</CardDescription>
+                </CardHeader>
+                <CardContent>
+                    <div className="flex items-center justify-between mb-4">
+                        <span className="text-muted-foreground">Total Invertido</span>
+                        <span className="font-bold text-2xl">$100,000 ARS</span>
                     </div>
-                    ))}
-                </div>
-            ) : (
-                <div className="text-center py-8">
-                    <p className="text-muted-foreground">No hay movimientos recientes.</p>
-                    <p className="text-sm text-muted-foreground">Tu historial de transacciones aparecerá aquí.</p>
-                </div>
-            )}
-        </CardContent>
-      </Card>
+                     <ResponsiveContainer width="100%" height={150}>
+                        <BarChart data={investmentData} margin={{ top: 10, right: 0, left: -20, bottom: 0 }}>
+                            <XAxis dataKey="name" stroke="#888888" fontSize={12} tickLine={false} axisLine={false}/>
+                            <YAxis stroke="#888888" fontSize={12} tickLine={false} axisLine={false} tickFormatter={(value) => `$${Number(value) / 1000}k`}/>
+                            <Bar dataKey="value" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
+                        </BarChart>
+                    </ResponsiveContainer>
+                     <Button className="w-full mt-4">
+                        <LineChart className="mr-2 h-4 w-4" />
+                        Ver mis Inversiones
+                    </Button>
+                </CardContent>
+            </Card>
+        </div>
     </>
   );
 }
+
+    
