@@ -16,6 +16,7 @@ import {
   CreditCard,
   Percent,
   Film,
+  Menu,
 } from 'lucide-react';
 
 import { Badge } from '@/components/ui/badge';
@@ -43,10 +44,12 @@ import { useState } from 'react';
 import { cn } from '@/lib/utils';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import NotificationItem from '@/components/dashboard/notification-item';
+import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 
 const navItems = [
     { href: '/dashboard', icon: Home, label: 'Resumen' },
     { href: '/dashboard/investments', icon: LineChart, label: 'Inversiones' },
+    { href: '/dashboard/settings', icon: Settings, label: 'Configuración' },
 ];
 
 const notifications = [
@@ -119,8 +122,8 @@ export default function DashboardLayout({
             </Button>
           </div>
           <nav className="flex-1">
-             <ul className="flex flex-col gap-2 p-2">
-               <TooltipProvider>
+             <TooltipProvider>
+              <ul className="flex flex-col gap-2 p-2">
                 {navItems.map((item) => (
                     <li key={item.label}>
                     <Tooltip>
@@ -134,15 +137,15 @@ export default function DashboardLayout({
                                 )}
                                 >
                                 <item.icon className="h-5 w-5" />
-                                {!isSidebarCollapsed && item.label}
+                                <span className={cn(isSidebarCollapsed && "hidden")}>{item.label}</span>
                             </Link>
                         </TooltipTrigger>
                         {isSidebarCollapsed && <TooltipContent side="right">{item.label}</TooltipContent>}
                     </Tooltip>
                     </li>
                 ))}
-               </TooltipProvider>
-            </ul>
+              </ul>
+            </TooltipProvider>
           </nav>
         </div>
         {!isSidebarCollapsed && (
@@ -151,7 +154,7 @@ export default function DashboardLayout({
                     <CardHeader className="p-2 pt-0 md:p-4">
                     <CardTitle>Bono de Bienvenida</CardTitle>
                     <CardDescription>
-                       Recibirás $10.000 ARS en las próximas 24hs por crear tu cuenta.
+                       Recibiste $10.000 ARS por crear tu cuenta.
                     </CardDescription>
                     </CardHeader>
                 </Card>
@@ -160,9 +163,43 @@ export default function DashboardLayout({
       </aside>
       <div className="flex flex-col">
         <header className="flex h-14 items-center gap-4 border-b bg-muted/40 px-4 lg:h-[60px] lg:px-6">
-           <Button variant="ghost" size="icon" className="md:hidden" onClick={() => setIsSidebarCollapsed(!isSidebarCollapsed)}>
-              <ChevronRight className="h-5 w-5" />
-           </Button>
+           <Sheet>
+            <SheetTrigger asChild>
+              <Button
+                variant="outline"
+                size="icon"
+                className="shrink-0 md:hidden"
+              >
+                <Menu className="h-5 w-5" />
+                <span className="sr-only">Toggle navigation menu</span>
+              </Button>
+            </SheetTrigger>
+            <SheetContent side="left">
+              <nav className="grid gap-6 text-lg font-medium">
+                <Link
+                  href="/"
+                  className="flex items-center gap-2 text-lg font-semibold mb-4"
+                >
+                  <Package2 className="h-6 w-6" />
+                  <span>PesoPal</span>
+                </Link>
+                {navItems.map((item) => (
+                   <Link
+                    key={item.label}
+                    href={item.href}
+                    className={cn(
+                        "flex items-center gap-4 rounded-xl px-3 py-2 text-muted-foreground hover:text-foreground",
+                        pathname === item.href && "bg-muted text-foreground"
+                    )}
+                  >
+                    <item.icon className="h-5 w-5" />
+                    {item.label}
+                  </Link>
+                ))}
+              </nav>
+            </SheetContent>
+          </Sheet>
+
           <div className="w-full flex-1">
             {/* Optional: Add a search bar or other header content here */}
           </div>
