@@ -49,6 +49,8 @@ export default function DashboardPage() {
           setBalance(userData.balance);
           setIsNewUser(!userData.bonusAwarded);
         } else {
+          // If user doc doesn't exist, it might be a very new user.
+          // Let's assume balance is 0 and they are a new user.
           setBalance(0);
           setIsNewUser(true);
         }
@@ -87,17 +89,19 @@ export default function DashboardPage() {
   }, [fetchUserData]);
 
   useEffect(() => {
-    if (isNewUser && user) {
+    if (isNewUser && user && balance === 0) { // Only award bonus if balance is 0
       const timer = setTimeout(async () => {
         const welcomeBonus = 10000;
         const userDocRef = doc(db, "users", user.uid);
 
         const batch = writeBatch(db);
         
-        batch.update(userDocRef, {
+        // Use set with merge true in case the doc was just created
+        batch.set(userDocRef, {
           balance: welcomeBonus,
-          bonusAwarded: true
-        });
+          bonusAwarded: true,
+          createdAt: serverTimestamp() // ensure createdAt is set
+        }, { merge: true });
 
         const transactionDocRef = doc(collection(db, "users", user.uid, "transactions"));
         batch.set(transactionDocRef, {
@@ -122,7 +126,7 @@ export default function DashboardPage() {
 
       return () => clearTimeout(timer);
     }
-  }, [isNewUser, user, fetchUserData, toast]);
+  }, [isNewUser, user, balance, fetchUserData, toast]);
 
   if (authLoading || loadingData || !user) {
     return (
@@ -141,13 +145,16 @@ export default function DashboardPage() {
       {isNewUser && <WelcomeBonus />}
 
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-        <Card className="lg:col-span-1">
-          <CardHeader>
-            <CardTitle className="text-base">Saldo Actual</CardTitle>
-            <CardDescription>Disponible en tu cuenta.</CardDescription>
+        <Card className="lg:col-span-1 bg-gradient-to-br from-primary to-accent/80 border-none text-primary-foreground shadow-lg">
+          <CardHeader className="flex flex-row items-center justify-between">
+            <div className="space-y-1">
+              <CardTitle className="text-base">Saldo Actual</CardTitle>
+              <CardDescription className="text-primary-foreground/80">Disponible en tu cuenta.</CardDescription>
+            </div>
+            <Wallet className="h-8 w-8 text-primary-foreground/50"/>
           </CardHeader>
           <CardContent>
-            <p className="text-2xl font-bold">
+            <p className="text-3xl font-bold">
                 {balance !== null ? `$${balance.toLocaleString('es-AR')}` : <Loader2 className="h-6 w-6 animate-spin" />}
             </p>
           </CardContent>
