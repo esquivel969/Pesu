@@ -13,6 +13,7 @@ import {
   Percent,
   Film,
   User as UserIcon,
+  HandCoins,
 } from 'lucide-react';
 
 import { Badge } from '@/components/ui/badge';
@@ -35,6 +36,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/comp
 const navItems = [
     { href: '/dashboard', icon: Home, label: 'Resumen' },
     { href: '/dashboard/investments', icon: LineChart, label: 'Inversiones' },
+    { href: '/dashboard/loans', icon: HandCoins, label: 'Préstamos' },
     { href: '/dashboard/settings', icon: Settings, label: 'Configuración' },
 ];
 
@@ -177,14 +179,14 @@ export default function DashboardLayout({
                   }`}
                 >
                   <item.icon className="h-4 w-4" />
-                  <span className="sr-only">{item.label}</span>
+                  <span>{item.label}</span>
                 </Link>
               ))}
                <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <button className="flex flex-col items-center justify-center gap-1 text-xs text-muted-foreground">
                     <Bell className="h-4 w-4" />
-                    <span className="sr-only">Avisos</span>
+                    <span>Avisos</span>
                   </button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="w-80 mb-2">
