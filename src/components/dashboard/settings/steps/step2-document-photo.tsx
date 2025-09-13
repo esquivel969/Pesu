@@ -4,9 +4,12 @@
 import { useState } from 'react';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Loader2, UploadCloud, FileImage } from 'lucide-react';
+import { Loader2, UploadCloud } from 'lucide-react';
 import Image from 'next/image';
 import { useToast } from '@/hooks/use-toast';
+import { useAuth } from '@/hooks/use-auth';
+import { storage } from '@/lib/firebase';
+import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 
 type Step2Props = {
     onNext: () => void;
@@ -44,6 +47,7 @@ const FileUploadArea = ({ id, label, onFileChange, preview }: { id: string, labe
 
 
 export default function Step2DocumentPhoto({ onNext, onBack }: Step2Props) {
+    const { user } = useAuth();
     const { toast } = useToast();
     const [isLoading, setIsLoading] = useState(false);
     const [frontImage, setFrontImage] = useState<File | null>(null);
@@ -62,30 +66,48 @@ export default function Step2DocumentPhoto({ onNext, onBack }: Step2Props) {
     };
     
     async function onSubmit() {
-        if (!frontImage || !backImage) {
+        if (!frontImage || !backImage || !user) {
             toast({
                 variant: 'destructive',
-                title: 'Faltan imágenes',
-                description: 'Por favor, sube el frente y el dorso de tu documento.',
+                title: 'Faltan datos',
+                description: 'Por favor, sube ambas imágenes y asegúrate de haber iniciado sesión.',
             });
             return;
         }
 
         setIsLoading(true);
-        // Simulate API call to save data
-        await new Promise(resolve => setTimeout(resolve, 1500));
         
-        console.log({
-            front: frontImage.name,
-            back: backImage.name,
-        });
+        try {
+            // Upload front image
+            const frontImageRef = ref(storage, `verifications/${user.uid}/document_front.jpg`);
+            await uploadBytes(frontImageRef, frontImage);
+            const frontImageUrl = await getDownloadURL(frontImageRef);
 
-        toast({
-            title: 'Documentos guardados',
-            description: 'Tus imágenes se han subido correctamente.',
-        });
-        setIsLoading(false);
-        onNext();
+            // Upload back image
+            const backImageRef = ref(storage, `verifications/${user.uid}/document_back.jpg`);
+            await uploadBytes(backImageRef, backImage);
+            const backImageUrl = await getDownloadURL(backImageRef);
+
+            console.log('Front Image URL:', frontImageUrl);
+            console.log('Back Image URL:', backImageUrl);
+
+            toast({
+                title: 'Documentos subidos',
+                description: 'Tus imágenes se han guardado de forma segura.',
+            });
+
+            setIsLoading(false);
+            onNext();
+
+        } catch (error) {
+            console.error("Error uploading images:", error);
+            toast({
+                variant: 'destructive',
+                title: 'Error al subir',
+                description: 'No se pudieron guardar tus documentos. Por favor, intenta de nuevo.',
+            });
+            setIsLoading(false);
+        }
     }
 
     return (
