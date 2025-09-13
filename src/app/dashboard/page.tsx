@@ -13,7 +13,6 @@ import { Button } from '@/components/ui/button';
 import Image from 'next/image';
 import WelcomeBonus from '@/components/dashboard/welcome-bonus';
 import { useToast } from '@/hooks/use-toast';
-import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from '@/components/ui/carousel';
 
 type Transaction = {
   id: string;
@@ -215,64 +214,56 @@ export default function DashboardPage() {
                 </CardContent>
             </Card>
 
-            <div className="flex items-center justify-center">
-              <Carousel className="w-full max-w-sm" opts={{ loop: true }}>
-                  <CarouselContent>
-                      <CarouselItem>
-                         <Card className="relative overflow-hidden rounded-lg shadow-lg group h-52">
-                            <Image 
-                                src="https://picsum.photos/seed/gas-station/600/400" 
-                                alt="Promoción YPF"
-                                data-ai-hint="gas station"
-                                fill
-                                className="object-cover transition-transform duration-300 group-hover:scale-110"
-                            />
-                            <div className="absolute inset-0 bg-black/60" />
-                            <CardContent className="relative h-full flex flex-col justify-between p-4">
-                                <div className="flex items-start justify-between">
-                                    <div>
-                                        <h3 className="text-xl font-bold text-white">15% de descuento en YPF</h3>
-                                        <p className="text-white/80 text-sm">Cargá combustible los miércoles.</p>
-                                    </div>
-                                    <div className="bg-white p-2 rounded-md">
-                                        <p className="text-blue-600 font-bold text-sm">YPF</p>
-                                    </div>
-                                </div>
-                                <Button variant="secondary" size="sm" className="self-start">Ver detalle</Button>
-                            </CardContent>
-                          </Card>
-                      </CarouselItem>
-                      <CarouselItem>
-                         <Card className="relative overflow-hidden rounded-lg shadow-lg group h-52">
-                              <Image 
-                                  src="https://picsum.photos/seed/supermarket/600/400" 
-                                  alt="Promoción COTO"
-                                  data-ai-hint="supermarket grocery"
-                                  fill
-                                  className="object-cover transition-transform duration-300 group-hover:scale-110"
-                              />
-                              <div className="absolute inset-0 bg-black/50" />
-                              <CardContent className="relative h-full flex flex-col justify-between p-4">
-                                  <div className="flex items-start justify-between">
-                                      <div>
-                                          <h3 className="text-xl font-bold text-white">30% de reintegro en COTO</h3>
-                                          <p className="text-white/80 text-sm">Válido todos los martes.</p>
-                                      </div>
-                                      <div className="bg-white p-2 rounded-md">
-                                          <p className="text-red-600 font-bold text-sm">COTO</p>
-                                      </div>
-                                  </div>
-                                  <Button variant="secondary" size="sm" className="self-start">Ver condiciones</Button>
-                              </CardContent>
-                          </Card>
-                      </CarouselItem>
-                  </CarouselContent>
-                  <CarouselPrevious className="hidden sm:flex" />
-                  <CarouselNext className="hidden sm:flex" />
-              </Carousel>
+            <div className="space-y-4">
+               <Card className="relative overflow-hidden rounded-lg shadow-lg group h-52">
+                  <Image 
+                      src="https://picsum.photos/seed/gas-station/600/400" 
+                      alt="Promoción YPF"
+                      data-ai-hint="gas station"
+                      fill
+                      className="object-cover transition-transform duration-300 group-hover:scale-110"
+                  />
+                  <div className="absolute inset-0 bg-black/60" />
+                  <CardContent className="relative h-full flex flex-col justify-between p-4">
+                      <div className="flex items-start justify-between">
+                          <div>
+                              <h3 className="text-xl font-bold text-white">15% de descuento en YPF</h3>
+                              <p className="text-white/80 text-sm">Cargá combustible los miércoles.</p>
+                          </div>
+                          <div className="bg-white p-2 rounded-md">
+                              <p className="text-blue-600 font-bold text-sm">YPF</p>
+                          </div>
+                      </div>
+                      <Button variant="secondary" size="sm" className="self-start">Ver detalle</Button>
+                  </CardContent>
+                </Card>
+                <Card className="relative overflow-hidden rounded-lg shadow-lg group h-52">
+                    <Image 
+                        src="https://picsum.photos/seed/pharmacy/600/400" 
+                        alt="Promoción Farmacity"
+                        data-ai-hint="pharmacy products"
+                        fill
+                        className="object-cover transition-transform duration-300 group-hover:scale-110"
+                    />
+                    <div className="absolute inset-0 bg-black/50" />
+                    <CardContent className="relative h-full flex flex-col justify-between p-4">
+                        <div className="flex items-start justify-between">
+                            <div>
+                                <h3 className="text-xl font-bold text-white">25% de descuento en Farmacity</h3>
+                                <p className="text-white/80 text-sm">Válido en productos seleccionados.</p>
+                            </div>
+                            <div className="bg-white p-2 rounded-md">
+                                <p className="text-green-600 font-bold text-sm">Farmacity</p>
+                            </div>
+                        </div>
+                        <Button variant="secondary" size="sm" className="self-start">Ver condiciones</Button>
+                    </CardContent>
+                </Card>
             </div>
 
         </div>
     </>
   );
 }
+
+    
