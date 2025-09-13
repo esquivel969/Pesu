@@ -160,7 +160,6 @@ export default function DashboardPage() {
             <CardContent>
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
                     <VerifyIdentityAlert>
-                      <>
                         <Button variant="outline" className="flex flex-col h-20 w-full justify-center items-center text-xs">
                             <Landmark className="h-6 w-6 mb-1"/>
                             <span>Depositar</span>
@@ -173,7 +172,6 @@ export default function DashboardPage() {
                             <Wallet className="h-6 w-6 mb-1"/>
                             <span>Pagar</span>
                         </Button>
-                      </>
                     </VerifyIdentityAlert>
                      <Link href="/dashboard/loans" className="w-full">
                          <Button variant="outline" className="flex flex-col h-20 w-full justify-center items-center text-xs">
