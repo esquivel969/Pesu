@@ -9,9 +9,8 @@ import { useRouter } from 'next/navigation';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Landmark, LogOut } from 'lucide-react';
-import { Dialog, DialogContent, DialogTrigger, DialogTitle } from '@/components/ui/dialog';
-import LoginForm from '../auth/login-form';
-import SignupForm from '../auth/signup-form';
+import { Dialog, DialogContent, DialogTrigger } from '@/components/ui/dialog';
+import AuthTabs from '../auth/auth-tabs';
 
 export default function Header() {
   const { user, loading } = useAuth();
@@ -69,28 +68,14 @@ export default function Header() {
                   </DropdownMenuContent>
                 </DropdownMenu>
               ) : (
-                <div className="flex items-center gap-2">
-                  <Dialog>
-                    <DialogTrigger asChild>
-                       <Button variant="ghost">Iniciar Sesión</Button>
-                    </DialogTrigger>
-                    <DialogContent className="sm:max-w-md">
-                      <DialogTitle className="sr-only">Iniciar Sesión</DialogTitle>
-                      <LoginForm />
-                    </DialogContent>
-                  </Dialog>
-                  <Dialog>
-                    <DialogTrigger asChild>
-                      <Button className="bg-primary hover:bg-primary/90 text-primary-foreground">
-                        Crear Cuenta
-                      </Button>
-                    </DialogTrigger>
-                     <DialogContent className="sm:max-w-md">
-                       <DialogTitle className="sr-only">Crear Cuenta</DialogTitle>
-                       <SignupForm />
-                    </DialogContent>
-                  </Dialog>
-                </div>
+                <Dialog>
+                  <DialogTrigger asChild>
+                    <Button variant="ghost">Iniciar Sesión</Button>
+                  </DialogTrigger>
+                  <DialogContent className="sm:max-w-md p-0">
+                    <AuthTabs />
+                  </DialogContent>
+                </Dialog>
               )}
             </>
           )}

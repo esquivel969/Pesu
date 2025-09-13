@@ -4,12 +4,12 @@ import { Button } from '@/components/ui/button';
 import Image from 'next/image';
 import BenefitsDialog from './benefits-dialog';
 import { ArrowRight } from 'lucide-react';
-import { Dialog, DialogContent, DialogTrigger, DialogTitle } from '@/components/ui/dialog';
-import SignupForm from '../auth/signup-form';
+import { Dialog, DialogContent, DialogTrigger } from '@/components/ui/dialog';
+import AuthTabs from '../auth/auth-tabs';
 
 export default function Hero() {
   return (
-    <div className="relative h-[calc(100vh-80px)] w-full overflow-hidden">
+    <section className="relative h-[calc(100vh-80px)] w-full overflow-hidden">
       <Image
         src="https://picsum.photos/seed/night-city/1920/1080"
         alt="Paisaje urbano nocturno"
@@ -36,9 +36,8 @@ export default function Hero() {
                     <ArrowRight className="ml-2" />
                   </Button>
                 </DialogTrigger>
-                <DialogContent className="sm:max-w-md">
-                   <DialogTitle className="sr-only">Crear cuenta</DialogTitle>
-                  <SignupForm />
+                <DialogContent className="sm:max-w-md p-0">
+                  <AuthTabs />
                 </DialogContent>
               </Dialog>
               <BenefitsDialog />
@@ -46,6 +45,6 @@ export default function Hero() {
           </div>
         </div>
       </div>
-    </div>
+    </section>
   );
 }

@@ -10,12 +10,11 @@ import { auth } from '@/lib/firebase';
 import { useAuth } from '@/hooks/use-auth';
 
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
-import { Landmark, Loader2 } from 'lucide-react';
-import Link from 'next/link';
+import { Loader2, Eye, EyeOff } from 'lucide-react';
 
 const formSchema = z.object({
   email: z.string().email({ message: 'Por favor, introduce un email válido.' }),
@@ -27,6 +26,7 @@ export default function LoginForm() {
   const { toast } = useToast();
   const [isLoading, setIsLoading] = useState(false);
   const { user, loading } = useAuth();
+  const [showPassword, setShowPassword] = useState(false);
   
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -70,15 +70,8 @@ export default function LoginForm() {
   }
 
   return (
-    <Card className="w-full max-w-md shadow-none border-0 bg-transparent">
-      <CardHeader className="text-center">
-        <Link href="/" className="mx-auto mb-4">
-            <Landmark className="h-12 w-12 text-primary" />
-        </Link>
-        <CardTitle className="text-2xl">Bienvenido a PesoPal</CardTitle>
-        <CardDescription>Inicia sesión para acceder a tu cuenta.</CardDescription>
-      </CardHeader>
-      <CardContent>
+    <Card className="w-full max-w-md shadow-none border-0 bg-transparent p-2 -m-6">
+      <CardContent className="p-6">
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
             <FormField
@@ -101,7 +94,12 @@ export default function LoginForm() {
                 <FormItem>
                   <FormLabel>Contraseña</FormLabel>
                   <FormControl>
-                    <Input type="password" placeholder="••••••••" {...field} />
+                    <div className="relative">
+                      <Input type={showPassword ? "text" : "password"} placeholder="••••••••" {...field} />
+                       <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute inset-y-0 right-0 pr-3 flex items-center text-muted-foreground">
+                        {showPassword ? <EyeOff /> : <Eye />}
+                      </button>
+                    </div>
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -113,12 +111,6 @@ export default function LoginForm() {
             </Button>
           </form>
         </Form>
-        <p className="mt-6 text-center text-sm text-muted-foreground">
-          ¿No tienes una cuenta?{' '}
-          <Link href="/signup" className="font-semibold text-primary hover:underline">
-            Crea una
-          </Link>
-        </p>
       </CardContent>
     </Card>
   );
