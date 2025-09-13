@@ -28,8 +28,6 @@ import { useAuth } from '@/hooks/use-auth';
 import { auth } from '@/lib/firebase';
 import { signOut } from 'firebase/auth';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { cn } from '@/lib/utils';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import NotificationItem from '@/components/dashboard/notification-item';
 
 const navItems = [
@@ -85,44 +83,12 @@ export default function DashboardLayout({
   };
 
   return (
-    <div className="grid min-h-screen w-full md:grid-cols-[80px_1fr]">
-       <aside className="flex-col border-r bg-muted/40 w-full flex">
-        <div>
-          <div className="flex h-14 items-center justify-center border-b px-4 lg:h-[60px]">
-            <Link href="/" className="flex items-center gap-2 font-semibold">
-              <Package2 className="h-6 w-6" />
-              <span className="sr-only">PesoPal</span>
-            </Link>
-          </div>
-          <nav className="flex-1">
-             <TooltipProvider>
-              <ul className="flex flex-col items-center gap-2 p-2">
-                {navItems.map((item) => (
-                    <li key={item.label}>
-                    <Tooltip>
-                        <TooltipTrigger asChild>
-                             <Link
-                                href={item.href}
-                                className={cn(
-                                    "flex items-center justify-center h-12 w-12 rounded-lg text-muted-foreground transition-all hover:text-primary hover:bg-muted",
-                                    pathname === item.href && "bg-muted text-primary"
-                                )}
-                                >
-                                <item.icon className="h-6 w-6" />
-                                <span className="sr-only">{item.label}</span>
-                            </Link>
-                        </TooltipTrigger>
-                        <TooltipContent side="right">{item.label}</TooltipContent>
-                    </Tooltip>
-                    </li>
-                ))}
-              </ul>
-            </TooltipProvider>
-          </nav>
-        </div>
-      </aside>
-      <div className="flex flex-col">
-        <header className="flex h-14 items-center gap-4 border-b bg-muted/40 px-4 lg:h-[60px] lg:px-6">
+    <div className="flex flex-col min-h-screen w-full">
+        <header className="flex h-14 items-center gap-4 border-b bg-muted/40 px-4 lg:h-[60px] lg:px-6 sticky top-0 z-30">
+          <Link href="/dashboard" className="flex items-center gap-2 font-semibold">
+            <Package2 className="h-6 w-6" />
+            <span className="">PesoPal</span>
+          </Link>
           <div className="w-full flex-1">
             {/* Optional: Add a search bar or other header content here */}
           </div>
@@ -167,6 +133,8 @@ export default function DashboardLayout({
                             </div>
                         </DropdownMenuLabel>
                         <DropdownMenuSeparator />
+                        <DropdownMenuItem onClick={() => router.push('/dashboard')}>Resumen</DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => router.push('/dashboard/investments')}>Inversiones</DropdownMenuItem>
                         <DropdownMenuItem onClick={() => router.push('/dashboard/settings')}>Configuración</DropdownMenuItem>
                         <DropdownMenuSeparator />
                         <DropdownMenuItem onClick={handleLogout}>Cerrar sesión</DropdownMenuItem>
@@ -178,7 +146,6 @@ export default function DashboardLayout({
         <main className="flex flex-1 flex-col gap-4 p-4 lg:gap-6 lg:p-6 bg-background">
           {children}
         </main>
-      </div>
     </div>
   );
 }
