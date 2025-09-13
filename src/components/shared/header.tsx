@@ -9,7 +9,7 @@ import { useRouter } from 'next/navigation';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Landmark, LogOut } from 'lucide-react';
-import { Dialog, DialogContent, DialogTrigger } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogTrigger, DialogTitle } from '@/components/ui/dialog';
 import LoginForm from '../auth/login-form';
 import SignupForm from '../auth/signup-form';
 
@@ -75,6 +75,7 @@ export default function Header() {
                        <Button variant="ghost">Iniciar Sesión</Button>
                     </DialogTrigger>
                     <DialogContent className="sm:max-w-md">
+                      <DialogTitle className="sr-only">Iniciar Sesión</DialogTitle>
                       <LoginForm />
                     </DialogContent>
                   </Dialog>
@@ -85,6 +86,7 @@ export default function Header() {
                       </Button>
                     </DialogTrigger>
                      <DialogContent className="sm:max-w-md">
+                       <DialogTitle className="sr-only">Crear Cuenta</DialogTitle>
                        <SignupForm />
                     </DialogContent>
                   </Dialog>

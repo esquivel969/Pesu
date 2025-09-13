@@ -1,7 +1,7 @@
 "use client";
 
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { DollarSign, ShieldCheck, Smartphone, Gift } from 'lucide-react';
 
@@ -39,6 +39,7 @@ export default function BenefitsDialog() {
       <DialogContent className="sm:max-w-[650px]">
         <DialogHeader>
           <DialogTitle className="text-2xl text-center mb-4">Todo lo que necesitas en un solo lugar</DialogTitle>
+          <DialogDescription className="sr-only">Una lista de los beneficios de usar PesoPal.</DialogDescription>
         </DialogHeader>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
           {benefits.map((benefit) => (

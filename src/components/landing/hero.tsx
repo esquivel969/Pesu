@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import Image from 'next/image';
 import BenefitsDialog from './benefits-dialog';
 import { ArrowRight } from 'lucide-react';
-import { Dialog, DialogContent, DialogTrigger } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogTrigger, DialogTitle } from '@/components/ui/dialog';
 import SignupForm from '../auth/signup-form';
 
 export default function Hero() {
@@ -37,6 +37,7 @@ export default function Hero() {
                   </Button>
                 </DialogTrigger>
                 <DialogContent className="sm:max-w-md">
+                   <DialogTitle className="sr-only">Crear cuenta</DialogTitle>
                   <SignupForm />
                 </DialogContent>
               </Dialog>
