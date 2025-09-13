@@ -97,7 +97,7 @@ export default function SignupForm() {
 
   return (
     <ScrollArea className="max-h-[60vh] w-full">
-      <div className="px-6">
+      <div className="pr-6 pl-2">
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
             <div className="grid grid-cols-2 gap-4">
