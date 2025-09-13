@@ -40,23 +40,27 @@ export default function NotificationItem({ notification }: NotificationItemProps
           </div>
         </DropdownMenuItem>
       </DialogTrigger>
-      <DialogContent className="sm:max-w-md bg-card/90 backdrop-blur-sm border-border rounded-xl">
-        <DialogHeader className="items-center text-center">
-          <div className="p-3 bg-primary/10 rounded-full mb-4">
-            {notification.icon}
+      <DialogContent className="sm:max-w-md bg-transparent p-0 border-none shadow-2xl rounded-2xl">
+        <div className="p-1 bg-gradient-to-br from-primary via-accent to-primary/50 rounded-2xl">
+          <div className="bg-card rounded-xl">
+            <DialogHeader className="items-center text-center p-6 pb-4">
+              <div className="p-3 bg-primary/10 rounded-full mb-2">
+                {notification.icon}
+              </div>
+              <DialogTitle className="text-xl">{notification.title}</DialogTitle>
+              <DialogDescription className="text-base text-muted-foreground pt-2">
+                {notification.details}
+              </DialogDescription>
+            </DialogHeader>
+            <DialogFooter className="p-6 pt-4">
+              <DialogClose asChild>
+                <Button type="button" variant="secondary" className="w-full">
+                  Cerrar
+                </Button>
+              </DialogClose>
+            </DialogFooter>
           </div>
-          <DialogTitle className="text-xl">{notification.title}</DialogTitle>
-          <DialogDescription className="text-base text-muted-foreground pt-2">
-            {notification.details}
-          </DialogDescription>
-        </DialogHeader>
-        <DialogFooter>
-          <DialogClose asChild>
-            <Button type="button" variant="secondary" className="w-full">
-              Cerrar
-            </Button>
-          </DialogClose>
-        </DialogFooter>
+        </div>
       </DialogContent>
     </Dialog>
   );
