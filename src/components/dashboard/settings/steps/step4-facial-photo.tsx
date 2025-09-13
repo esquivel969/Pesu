@@ -101,14 +101,19 @@ export default function Step4FacialPhoto({ onNext, onBack }: Step4Props) {
             onNext();
         } catch (error) {
             console.error("Error saving facial photo to Firestore:", error);
+            const errorMessage = (error instanceof Error && error.message.includes('size'))
+                ? 'La imagen capturada es demasiado grande. Esto puede ocurrir con cámaras de muy alta resolución.'
+                : 'No se pudo guardar tu foto. Intenta de nuevo.';
              toast({
                 variant: 'destructive',
                 title: 'Error al procesar la foto',
-                description: 'No se pudo guardar tu foto. Intenta de nuevo.',
+                description: errorMessage,
             });
-            setVerificationState('streaming'); // Allow user to try again
+            // Don't re-enable streaming here, as the camera is stopped.
+            // The user can exit the immersive view and try again.
         } finally {
             setIsImmersive(false);
+            setVerificationState('idle'); // Reset state so user can try again if needed.
         }
     };
     

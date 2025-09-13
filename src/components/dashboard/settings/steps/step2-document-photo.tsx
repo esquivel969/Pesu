@@ -102,7 +102,7 @@ export default function Step2DocumentPhoto({ onNext, onBack }: Step2Props) {
 
             toast({
                 title: 'Documentos guardados',
-                description: 'Hemos guardado tus documentos de forma segura en la base de datos.',
+                description: 'Hemos guardado tus documentos de forma segura.',
             });
 
             onNext();
@@ -157,4 +157,3 @@ export default function Step2DocumentPhoto({ onNext, onBack }: Step2Props) {
         </Card>
     );
 }
-
