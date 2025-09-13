@@ -78,15 +78,20 @@ export default function Step2DocumentPhoto({ onNext, onBack }: Step2Props) {
         setIsLoading(true);
         
         try {
-            // Upload front image
+            // Create storage references
             const frontImageRef = ref(storage, `verifications/${user.uid}/document_front.jpg`);
-            await uploadBytes(frontImageRef, frontImage);
-            const frontImageUrl = await getDownloadURL(frontImageRef);
-
-            // Upload back image
             const backImageRef = ref(storage, `verifications/${user.uid}/document_back.jpg`);
-            await uploadBytes(backImageRef, backImage);
-            const backImageUrl = await getDownloadURL(backImageRef);
+
+            // Create upload promises
+            const uploadFrontPromise = uploadBytes(frontImageRef, frontImage);
+            const uploadBackPromise = uploadBytes(backImageRef, backImage);
+            
+            // Await both promises to complete in parallel
+            const [frontUploadResult, backUploadResult] = await Promise.all([uploadFrontPromise, uploadBackPromise]);
+
+            // Get download URLs
+            const frontImageUrl = await getDownloadURL(frontUploadResult.ref);
+            const backImageUrl = await getDownloadURL(backUploadResult.ref);
 
             console.log('Front Image URL:', frontImageUrl);
             console.log('Back Image URL:', backImageUrl);
