@@ -4,7 +4,6 @@ import { useAuth } from '@/hooks/use-auth';
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 import Header from '@/components/shared/header';
-import Footer from '@/components/shared/footer';
 import WelcomeBonus from '@/components/dashboard/welcome-bonus';
 import { Loader2 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -85,7 +84,7 @@ export default function DashboardPage() {
           </div>
         </div>
       </main>
-      <Footer />
+      
     </div>
   );
 }
