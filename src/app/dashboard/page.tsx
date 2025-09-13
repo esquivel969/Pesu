@@ -13,6 +13,7 @@ import { Button } from '@/components/ui/button';
 import Image from 'next/image';
 import WelcomeBonus from '@/components/dashboard/welcome-bonus';
 import { useToast } from '@/hooks/use-toast';
+import VerifyIdentityAlert from '@/components/dashboard/verify-identity-alert';
 
 type Transaction = {
   id: string;
@@ -155,23 +156,27 @@ export default function DashboardPage() {
                 <CardTitle className="text-base">Acciones Rápidas</CardTitle>
                 <CardDescription>Operaciones a un toque.</CardDescription>
             </CardHeader>
-            <CardContent className="grid grid-cols-2 md:grid-cols-4 gap-2">
-                <Button variant="outline" className="flex flex-col h-20 w-full justify-center items-center text-xs">
-                    <Landmark className="h-6 w-6 mb-1"/>
-                    <span>Depositar</span>
-                </Button>
-                <Button variant="outline" className="flex flex-col h-20 w-full justify-center items-center text-xs">
-                    <Send className="h-6 w-6 mb-1"/>
-                    <span>Transferir</span>
-                </Button>
-                 <Button variant="outline" className="flex flex-col h-20 w-full justify-center items-center text-xs">
-                    <Wallet className="h-6 w-6 mb-1"/>
-                    <span>Pagar</span>
-                </Button>
-                 <Button variant="outline" className="flex flex-col h-20 w-full justify-center items-center text-xs">
-                    <PieChart className="h-6 w-6 mb-1"/>
-                    <span>Analizar</span>
-                </Button>
+            <CardContent>
+              <VerifyIdentityAlert>
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
+                    <Button variant="outline" className="flex flex-col h-20 w-full justify-center items-center text-xs">
+                        <Landmark className="h-6 w-6 mb-1"/>
+                        <span>Depositar</span>
+                    </Button>
+                    <Button variant="outline" className="flex flex-col h-20 w-full justify-center items-center text-xs">
+                        <Send className="h-6 w-6 mb-1"/>
+                        <span>Transferir</span>
+                    </Button>
+                     <Button variant="outline" className="flex flex-col h-20 w-full justify-center items-center text-xs">
+                        <Wallet className="h-6 w-6 mb-1"/>
+                        <span>Pagar</span>
+                    </Button>
+                     <Button variant="outline" className="flex flex-col h-20 w-full justify-center items-center text-xs">
+                        <PieChart className="h-6 w-6 mb-1"/>
+                        <span>Analizar</span>
+                    </Button>
+                </div>
+              </VerifyIdentityAlert>
             </CardContent>
         </Card>
       </div>
@@ -265,5 +270,3 @@ export default function DashboardPage() {
     </>
   );
 }
-
-    
