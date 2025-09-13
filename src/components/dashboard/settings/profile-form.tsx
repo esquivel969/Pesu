@@ -10,9 +10,10 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Loader2, Upload } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useState } from 'react';
+import { Badge } from '@/components/ui/badge';
 
 const formSchema = z.object({
   firstName: z.string().min(1, { message: 'El nombre es obligatorio.' }),
@@ -25,7 +26,9 @@ export default function ProfileForm() {
     const { user } = useAuth();
     const { toast } = useToast();
     const [isLoading, setIsLoading] = useState(false);
-    const [previewImage, setPreviewImage] = useState<string | null>(user?.photoURL || null);
+    
+    // Preview image state is no longer needed as we removed the upload functionality
+    const previewImage = user?.photoURL || null;
 
     const form = useForm<z.infer<typeof formSchema>>({
         resolver: zodResolver(formSchema),
@@ -40,22 +43,14 @@ export default function ProfileForm() {
         return email ? email.charAt(0).toUpperCase() : 'U';
     };
 
-    const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const file = e.target.files?.[0];
-        if (file) {
-            const reader = new FileReader();
-            reader.onloadend = () => {
-                setPreviewImage(reader.result as string);
-            };
-            reader.readAsDataURL(file);
-        }
-    };
+    // Image change handler is no longer needed
+    // const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => { ... };
 
     async function onSubmit(values: z.infer<typeof formSchema>) {
         setIsLoading(true);
         // Simulate API call
         await new Promise(resolve => setTimeout(resolve, 1500));
-        console.log(values, previewImage);
+        console.log(values);
         toast({
             title: 'Perfil actualizado',
             description: 'Tus datos se han guardado correctamente.',
@@ -77,18 +72,8 @@ export default function ProfileForm() {
                                 <AvatarImage src={previewImage || ''} alt={user?.displayName || ''} />
                                 <AvatarFallback className="text-2xl">{getInitials(user?.email)}</AvatarFallback>
                             </Avatar>
-                            <div className="relative">
-                               <Button type="button" variant="outline" className="relative">
-                                    <Upload className="mr-2 h-4 w-4" />
-                                    Cambiar foto
-                                </Button>
-                                <Input 
-                                    id="picture" 
-                                    type="file" 
-                                    className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
-                                    accept="image/*"
-                                    onChange={handleImageChange}
-                                />
+                             <div>
+                                <Badge variant="destructive">No verificado</Badge>
                             </div>
                         </div>
 
