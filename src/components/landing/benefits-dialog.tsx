@@ -31,11 +31,11 @@ export default function BenefitsDialog() {
   return (
     <Dialog>
       <DialogTrigger asChild>
-        <Button size="lg" variant="outline" className="bg-white/10 text-white border-white/20 hover:bg-white/20">
+        <Button size="lg" variant="outline" className="bg-white/10 text-white border-white/20 hover:bg-white/20 backdrop-blur-sm">
           Ver beneficios
         </Button>
       </DialogTrigger>
-      <DialogContent className="sm:max-w-[650px] bg-black/50 backdrop-blur-md border-white/20 text-white rounded-3xl">
+      <DialogContent className="sm:max-w-[650px] bg-gray-900/60 backdrop-blur-lg border-white/20 text-white rounded-2xl">
         <DialogHeader>
           <DialogTitle className="text-2xl text-center mb-4">Todo lo que necesitas en un solo lugar</DialogTitle>
           <DialogDescription className="sr-only">Una lista de los beneficios de usar PesoPal.</DialogDescription>
@@ -43,7 +43,7 @@ export default function BenefitsDialog() {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 py-6">
           {benefits.map((benefit) => (
             <div key={benefit.title} className="flex items-start gap-4">
-              <div className="p-3 bg-primary/20 rounded-lg flex-shrink-0">
+              <div className="p-3 bg-primary/10 rounded-lg flex-shrink-0">
                 {benefit.icon}
               </div>
               <div>

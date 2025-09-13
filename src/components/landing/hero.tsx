@@ -9,7 +9,7 @@ import AuthTabs from '../auth/auth-tabs';
 import { useState } from 'react';
 
 export default function Hero() {
-  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [isAuthDialogOpen, setIsAuthDialogOpen] = useState(false);
 
   return (
     <section className="relative h-[calc(100vh-80px)] w-full overflow-hidden">
@@ -21,11 +21,9 @@ export default function Hero() {
         data-ai-hint="snowy mountains"
         priority
       />
-      <div className="absolute inset-0 bg-black/50" />
-      <div className="relative z-10 flex h-full items-center justify-center">
-        <div 
-          className={`container mx-auto px-4 text-center text-white transition-opacity duration-300 ${isDialogOpen ? 'opacity-0' : 'opacity-100'}`}
-        >
+      <div className="absolute inset-0 bg-black/60" />
+      <div className="relative z-10 flex h-full items-center justify-center text-center">
+        <div className="container mx-auto px-4 text-white">
           <div className="space-y-6 max-w-2xl mx-auto">
             <h1 className="text-4xl md:text-6xl font-bold tracking-tight">
               Recibí <span className="text-primary">$10.000 ARS</span> al crear tu cuenta
@@ -34,14 +32,14 @@ export default function Hero() {
               Abre tu primera cuenta en PesoPal hoy mismo. Gestiona tus finanzas de forma fácil y segura.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+              <Dialog open={isAuthDialogOpen} onOpenChange={setIsAuthDialogOpen}>
                 <DialogTrigger asChild>
                   <Button size="lg" className="bg-primary hover:bg-primary/90 text-primary-foreground sm:w-auto md:px-12">
                     Crear mi cuenta gratis
                     <ArrowRight className="ml-2" />
                   </Button>
                 </DialogTrigger>
-                <DialogContent className="sm:max-w-md p-0 bg-black/30 backdrop-blur-sm border-white/20 rounded-xl">
+                <DialogContent className="sm:max-w-md p-0 bg-background/80 backdrop-blur-sm border-white/20 rounded-xl">
                   <AuthTabs />
                 </DialogContent>
               </Dialog>

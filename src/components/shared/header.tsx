@@ -35,7 +35,7 @@ export default function Header() {
 
 
   return (
-    <header className="py-4 px-4 md:px-6 bg-card border-b sticky top-0 z-50">
+    <header className="py-4 px-4 md:px-6 bg-card/80 backdrop-blur-sm border-b sticky top-0 z-50">
       <div className="container mx-auto flex items-center justify-between">
         <Link href="/" className="flex items-center gap-2">
           <Landmark className="h-8 w-8 text-primary" />
@@ -77,11 +77,11 @@ export default function Header() {
                   </DropdownMenuContent>
                 </DropdownMenu>
               ) : (
-                <Dialog>
+                 <Dialog>
                   <DialogTrigger asChild>
                     <Button variant="ghost">Iniciar Sesión</Button>
                   </DialogTrigger>
-                  <DialogContent className="sm:max-w-md p-0 bg-background">
+                  <DialogContent className="sm:max-w-md p-0 bg-background/80 backdrop-blur-sm border-white/10 rounded-xl">
                     <AuthTabs />
                   </DialogContent>
                 </Dialog>
