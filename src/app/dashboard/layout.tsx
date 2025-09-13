@@ -86,7 +86,7 @@ export default function DashboardLayout({
 
   return (
     <div className="grid min-h-screen w-full md:grid-cols-[80px_1fr]">
-       <aside className="flex-col justify-between border-r bg-muted/40 w-full flex">
+       <aside className="flex-col border-r bg-muted/40 w-full flex">
         <div>
           <div className="flex h-14 items-center justify-center border-b px-4 lg:h-[60px]">
             <Link href="/" className="flex items-center gap-2 font-semibold">
