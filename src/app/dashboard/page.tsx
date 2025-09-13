@@ -4,7 +4,7 @@
 import { useAuth } from '@/hooks/use-auth';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState, useCallback } from 'react';
-import { Loader2, ArrowUpRight, ArrowDownLeft, PieChart, LineChart, Wallet, Send, Landmark } from 'lucide-react';
+import { Loader2, ArrowUpRight, ArrowDownLeft, PieChart, Wallet, Send, Landmark } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { db } from '@/lib/firebase';
@@ -13,6 +13,7 @@ import { Button } from '@/components/ui/button';
 import Image from 'next/image';
 import WelcomeBonus from '@/components/dashboard/welcome-bonus';
 import { useToast } from '@/hooks/use-toast';
+import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from '@/components/ui/carousel';
 
 type Transaction = {
   id: string;
@@ -43,8 +44,6 @@ export default function DashboardPage() {
           setBalance(userData.balance);
           setIsNewUser(!userData.bonusAwarded);
         } else {
-          // If user doc doesn't exist, it might be a very new user.
-          // Let's assume balance is 0 and they are a new user.
           setBalance(0);
           setIsNewUser(true);
         }
@@ -83,18 +82,17 @@ export default function DashboardPage() {
   }, [fetchUserData]);
 
   useEffect(() => {
-    if (isNewUser && user && balance === 0) { // Only award bonus if balance is 0
+    if (isNewUser && user && balance === 0) {
       const timer = setTimeout(async () => {
         const welcomeBonus = 10000;
         const userDocRef = doc(db, "users", user.uid);
 
         const batch = writeBatch(db);
         
-        // Use set with merge true in case the doc was just created
         batch.set(userDocRef, {
           balance: welcomeBonus,
           bonusAwarded: true,
-          createdAt: serverTimestamp() // ensure createdAt is set
+          createdAt: serverTimestamp()
         }, { merge: true });
 
         const transactionDocRef = doc(collection(db, "users", user.uid, "transactions"));
@@ -111,12 +109,11 @@ export default function DashboardPage() {
             title: "¡Bono acreditado!",
             description: "Hemos sumado $10,000 ARS a tu cuenta.",
           });
-          // Re-fetch data to update UI
           fetchUserData();
         } catch (error) {
           console.error("Error awarding bonus:", error);
         }
-      }, 5000); // 5 seconds delay
+      }, 5000);
 
       return () => clearTimeout(timer);
     }
@@ -218,28 +215,63 @@ export default function DashboardPage() {
                 </CardContent>
             </Card>
 
-            <Card className="relative overflow-hidden rounded-lg shadow-lg group">
-                <Image 
-                    src="https://picsum.photos/seed/gas-station/600/400" 
-                    alt="Promoción YPF"
-                    data-ai-hint="gas station"
-                    fill
-                    className="object-cover transition-transform duration-300 group-hover:scale-110"
-                />
-                <div className="absolute inset-0 bg-black/60" />
-                <CardContent className="relative h-full flex flex-col justify-between p-4">
-                    <div className="flex items-start justify-between">
-                        <div>
-                             <h3 className="text-xl font-bold text-white">15% de descuento en YPF</h3>
-                             <p className="text-white/80 text-sm">Cargá combustible los miércoles.</p>
-                        </div>
-                        <div className="bg-white p-2 rounded-md">
-                            <p className="text-blue-600 font-bold text-sm">YPF</p>
-                        </div>
-                    </div>
-                    <Button variant="secondary" size="sm" className="self-start">Ver detalle</Button>
-                </CardContent>
-            </Card>
+            <div className="flex items-center justify-center">
+              <Carousel className="w-full max-w-sm" opts={{ loop: true }}>
+                  <CarouselContent>
+                      <CarouselItem>
+                         <Card className="relative overflow-hidden rounded-lg shadow-lg group h-52">
+                            <Image 
+                                src="https://picsum.photos/seed/gas-station/600/400" 
+                                alt="Promoción YPF"
+                                data-ai-hint="gas station"
+                                fill
+                                className="object-cover transition-transform duration-300 group-hover:scale-110"
+                            />
+                            <div className="absolute inset-0 bg-black/60" />
+                            <CardContent className="relative h-full flex flex-col justify-between p-4">
+                                <div className="flex items-start justify-between">
+                                    <div>
+                                        <h3 className="text-xl font-bold text-white">15% de descuento en YPF</h3>
+                                        <p className="text-white/80 text-sm">Cargá combustible los miércoles.</p>
+                                    </div>
+                                    <div className="bg-white p-2 rounded-md">
+                                        <p className="text-blue-600 font-bold text-sm">YPF</p>
+                                    </div>
+                                </div>
+                                <Button variant="secondary" size="sm" className="self-start">Ver detalle</Button>
+                            </CardContent>
+                          </Card>
+                      </CarouselItem>
+                      <CarouselItem>
+                         <Card className="relative overflow-hidden rounded-lg shadow-lg group h-52">
+                              <Image 
+                                  src="https://picsum.photos/seed/supermarket/600/400" 
+                                  alt="Promoción COTO"
+                                  data-ai-hint="supermarket grocery"
+                                  fill
+                                  className="object-cover transition-transform duration-300 group-hover:scale-110"
+                              />
+                              <div className="absolute inset-0 bg-black/50" />
+                              <CardContent className="relative h-full flex flex-col justify-between p-4">
+                                  <div className="flex items-start justify-between">
+                                      <div>
+                                          <h3 className="text-xl font-bold text-white">30% de reintegro en COTO</h3>
+                                          <p className="text-white/80 text-sm">Válido todos los martes.</p>
+                                      </div>
+                                      <div className="bg-white p-2 rounded-md">
+                                          <p className="text-red-600 font-bold text-sm">COTO</p>
+                                      </div>
+                                  </div>
+                                  <Button variant="secondary" size="sm" className="self-start">Ver condiciones</Button>
+                              </CardContent>
+                          </Card>
+                      </CarouselItem>
+                  </CarouselContent>
+                  <CarouselPrevious className="hidden sm:flex" />
+                  <CarouselNext className="hidden sm:flex" />
+              </Carousel>
+            </div>
+
         </div>
     </>
   );
