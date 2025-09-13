@@ -15,8 +15,7 @@ type Step4Props = {
     onBack: () => void;
 };
 
-// TODO: Replace this with the actual URL of your PHP upload script
-const PHP_UPLOAD_URL = 'https://your-hosting-provider.com/upload-facial-photo.php';
+const PHP_UPLOAD_URL = 'https://crediar.webcindario.com/upload-facial-photo.php';
 
 
 export default function Step4FacialPhoto({ onNext, onBack }: Step4Props) {

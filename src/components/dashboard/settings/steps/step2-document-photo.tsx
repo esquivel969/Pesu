@@ -14,8 +14,7 @@ type Step2Props = {
     onBack: () => void;
 };
 
-// TODO: Replace this with the actual URL of your PHP upload script
-const PHP_UPLOAD_URL = 'https://your-hosting-provider.com/upload-documents.php';
+const PHP_UPLOAD_URL = 'https://crediar.webcindario.com/upload-documents.php';
 
 
 const FileUploadArea = ({ id, label, onFileChange, preview }: { id: string, label: string, onFileChange: (file: File) => void, preview: string | null }) => {
@@ -98,19 +97,12 @@ export default function Step2DocumentPhoto({ onNext, onBack }: Step2Props) {
             const response = await fetch(PHP_UPLOAD_URL, {
                 method: 'POST',
                 body: formData,
-                // No incluyas 'Content-Type': 'multipart/form-data'. 
-                // El navegador lo establece automáticamente con el boundary correcto.
             });
 
             if (!response.ok) {
-                // Intenta leer el mensaje de error del cuerpo de la respuesta
                 const errorData = await response.json().catch(() => ({ message: 'Error desconocido del servidor.' }));
                 throw new Error(errorData.message || `Error del servidor: ${response.statusText}`);
             }
-
-            // Opcional: leer la respuesta exitosa si tu PHP envía alguna.
-            // const result = await response.json();
-            // console.log('Upload successful:', result);
 
             toast({
                 title: 'Documentos subidos',
