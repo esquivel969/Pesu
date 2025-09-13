@@ -8,6 +8,10 @@ import { Loader2, UploadCloud } from 'lucide-react';
 import Image from 'next/image';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/hooks/use-auth';
+// import { storage } from '@/lib/firebase';
+// import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
+// import type { StorageReference } from "firebase/storage";
+
 
 type Step2Props = {
     onNext: () => void;
@@ -68,37 +72,69 @@ export default function Step2DocumentPhoto({ onNext, onBack }: Step2Props) {
             toast({
                 variant: 'destructive',
                 title: 'Faltan datos',
-                description: 'Por favor, sube ambas imágenes.',
+                description: 'Por favor, sube ambas imágenes de tu documento.',
             });
             return;
         }
 
         setIsLoading(true);
-        
-        // Simulate file upload
+
+        // --- SIMULATION LOGIC ---
         setTimeout(() => {
-            try {
-                console.log('Simulating upload for user:', user.uid);
-                console.log('Front image:', frontImage.name);
-                console.log('Back image:', backImage.name);
+            console.log('Simulating upload for user:', user.uid);
+            console.log('Front image:', frontImage.name);
+            console.log('Back image:', backImage.name);
 
-                toast({
-                    title: 'Documentos procesados',
-                    description: 'Tus imágenes se han validado (simulación).',
-                });
-
-                onNext();
-            } catch (error) {
-                console.error("Error during simulation:", error);
-                toast({
-                    variant: 'destructive',
-                    title: 'Error en la simulación',
-                    description: 'No se pudo completar el paso. Por favor, intenta de nuevo.',
-                });
-            } finally {
-                setIsLoading(false);
-            }
+            toast({
+                title: 'Documentos procesados (Simulación)',
+                description: 'Tus imágenes se han validado correctamente.',
+            });
+            
+            setIsLoading(false);
+            onNext();
         }, 2000); // Simulate a 2-second upload time
+
+        // --- REAL FIREBASE STORAGE LOGIC (Commented out) ---
+        /*
+        try {
+            const uploadAndGetURL = async (file: File, path: string): Promise<string> => {
+                const storageRef: StorageReference = ref(storage, path);
+                await uploadBytes(storageRef, file);
+                return getDownloadURL(storageRef);
+            };
+
+            const frontPath = `verifications/${user.uid}/document_front.jpg`;
+            const backPath = `verifications/${user.uid}/document_back.jpg`;
+            
+            const [frontUrl, backUrl] = await Promise.all([
+                uploadAndGetURL(frontImage, frontPath),
+                uploadAndGetURL(backImage, backPath),
+            ]);
+
+            console.log('Files uploaded successfully:');
+            console.log('Front URL:', frontUrl);
+            console.log('Back URL:', backUrl);
+
+            // Here you would typically save these URLs to Firestore
+            // await updateDoc(doc(db, "users", user.uid), { frontDocUrl: frontUrl, backDocUrl: backUrl, verificationStatus: 'pending' });
+
+            toast({
+                title: 'Documentos subidos con éxito',
+                description: 'Hemos guardado tus documentos de forma segura.',
+            });
+
+            onNext();
+        } catch (error) {
+            console.error("Error uploading documents:", error);
+            toast({
+                variant: 'destructive',
+                title: 'Error al subir documentos',
+                description: 'No se pudieron guardar tus archivos. Por favor, intenta de nuevo.',
+            });
+        } finally {
+            setIsLoading(false);
+        }
+        */
     }
 
     return (
@@ -135,3 +171,4 @@ export default function Step2DocumentPhoto({ onNext, onBack }: Step2Props) {
         </Card>
     );
 }
+
