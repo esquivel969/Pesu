@@ -131,7 +131,7 @@ export default function Step1PersonalData({ onNext }: Step1Props) {
                         />
                     </CardContent>
                     <CardFooter className="border-t border-white/10 px-6 py-4 flex justify-end">
-                        <Button type="submit" disabled={isLoading}>
+                        <Button type="submit" disabled={isLoading} className="bg-primary/90 hover:bg-primary/80 h-9 px-8">
                              {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                             Siguiente
                         </Button>
