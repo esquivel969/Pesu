@@ -12,6 +12,7 @@ import {
   CreditCard,
   Percent,
   Film,
+  User as UserIcon,
 } from 'lucide-react';
 
 import { Badge } from '@/components/ui/badge';
@@ -86,7 +87,7 @@ export default function DashboardLayout({
   return (
     <TooltipProvider>
       <div className="grid min-h-screen w-full md:grid-cols-[80px_1fr]">
-        <aside className="hidden h-full flex-col border-r bg-background md:flex md:flex-col md:items-center md:gap-4 md:px-2 md:py-4">
+        <aside className="hidden bg-sidebar-gradient border-r bg-background md:flex md:flex-col md:items-center md:justify-between md:py-4">
           <div className="flex flex-col items-center gap-4">
             <Link
               href="/dashboard"
@@ -95,7 +96,7 @@ export default function DashboardLayout({
               <Package2 className="h-6 w-6 transition-all group-hover:scale-110" />
               <span className="sr-only">PesoPal</span>
             </Link>
-            <nav className="flex flex-col items-center gap-2">
+            <nav className="flex flex-col items-center gap-2 mt-4">
             {navItems.map((item) => (
                 <Tooltip key={item.label}>
                   <TooltipTrigger asChild>
@@ -105,7 +106,7 @@ export default function DashboardLayout({
                         pathname === item.href ? 'bg-muted text-foreground' : 'text-muted-foreground'
                       }`}
                     >
-                      <item.icon className="h-5 w-5" />
+                      <item.icon className="h-4 w-4" />
                       <span className="sr-only">{item.label}</span>
                     </Link>
                   </TooltipTrigger>
@@ -114,11 +115,11 @@ export default function DashboardLayout({
               ))}
             </nav>
           </div>
-          <div className="mt-auto flex flex-col items-center gap-4">
+          <div className="flex flex-col items-center gap-4">
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                   <Button variant="ghost" size="icon" className="relative h-10 w-10">
-                       <Bell className="h-5 w-5" />
+                       <Bell className="h-4 w-4" />
                        <Badge className="absolute -top-1 -right-1 h-4 w-4 justify-center p-0 text-xs">
                           {notifications.length}
                        </Badge>
@@ -162,48 +163,11 @@ export default function DashboardLayout({
           </div>
         </aside>
         <div className="flex flex-col">
-          <header className="flex h-14 items-center justify-between gap-4 border-b bg-muted/40 px-4 md:hidden">
-            <Link href="/dashboard" className="flex items-center gap-2 font-semibold">
-              <Package2 className="h-6 w-6" />
-              <span>PesoPal</span>
-            </Link>
-            {user && (
-              <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                      <Button variant="secondary" size="icon" className="rounded-full">
-                      <Avatar className="h-8 w-8">
-                          <AvatarImage src={user.photoURL || ''} alt={user.displayName || user.email || ''} />
-                          <AvatarFallback>{getInitials(user.email)}</AvatarFallback>
-                      </Avatar>
-                      <span className="sr-only">Toggle user menu</span>
-                      </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end">
-                      <DropdownMenuLabel>
-                           <div className="flex flex-col space-y-1">
-                              <p className="text-sm font-medium leading-none">
-                              {user.displayName || 'Usuario'}
-                              </p>
-                              <p className="text-xs leading-none text-muted-foreground">
-                              {user.email}
-                              </p>
-                          </div>
-                      </DropdownMenuLabel>
-                      <DropdownMenuSeparator />
-                      <DropdownMenuItem onClick={() => router.push('/dashboard')}>Resumen</DropdownMenuItem>
-                      <DropdownMenuItem onClick={() => router.push('/dashboard/investments')}>Inversiones</DropdownMenuItem>
-                      <DropdownMenuItem onClick={() => router.push('/dashboard/settings')}>Configuración</DropdownMenuItem>
-                      <DropdownMenuSeparator />
-                      <DropdownMenuItem onClick={handleLogout}>Cerrar sesión</DropdownMenuItem>
-                  </DropdownMenuContent>
-              </DropdownMenu>
-            )}
-          </header>
-          <main className="flex flex-1 flex-col gap-4 p-4 lg:gap-6 lg:p-6 bg-background overflow-auto">
+          <main className="flex flex-1 flex-col gap-4 p-4 lg:gap-6 lg:p-6 bg-background overflow-auto pb-20 md:pb-6">
             {children}
           </main>
           <nav className="fixed bottom-0 left-0 right-0 z-10 border-t bg-background md:hidden">
-            <div className="grid h-16 grid-cols-4 items-center">
+            <div className="grid h-16 grid-cols-5 items-center">
               {navItems.map((item) => (
                 <Link
                   key={item.label}
@@ -212,15 +176,15 @@ export default function DashboardLayout({
                     pathname === item.href ? 'text-primary' : 'text-muted-foreground'
                   }`}
                 >
-                  <item.icon className="h-5 w-5" />
-                  <span>{item.label}</span>
+                  <item.icon className="h-4 w-4" />
+                  <span className="sr-only">{item.label}</span>
                 </Link>
               ))}
                <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <button className="flex flex-col items-center justify-center gap-1 text-xs text-muted-foreground">
-                    <Bell className="h-5 w-5" />
-                    <span>Avisos</span>
+                    <Bell className="h-4 w-4" />
+                    <span className="sr-only">Avisos</span>
                   </button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="w-80 mb-2">
@@ -231,6 +195,31 @@ export default function DashboardLayout({
                     ))}
                 </DropdownMenuContent>
               </DropdownMenu>
+               {user && (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <button className="flex flex-col items-center justify-center gap-1 text-xs text-muted-foreground">
+                     <Avatar className="h-6 w-6">
+                      <AvatarImage src={user.photoURL || ''} alt={user.displayName || user.email || ''} />
+                      <AvatarFallback>{getInitials(user.email)}</AvatarFallback>
+                    </Avatar>
+                    <span className="sr-only">Menú de usuario</span>
+                  </button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="mb-2">
+                  <DropdownMenuLabel>
+                    <div className="flex flex-col space-y-1">
+                      <p className="text-sm font-medium leading-none">{user.displayName || 'Usuario'}</p>
+                      <p className="text-xs leading-none text-muted-foreground">{user.email}</p>
+                    </div>
+                  </DropdownMenuLabel>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem onClick={() => router.push('/dashboard/settings')}>Configuración</DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem onClick={handleLogout}>Cerrar sesión</DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            )}
             </div>
           </nav>
         </div>

@@ -135,7 +135,7 @@ export default function DashboardPage() {
   return (
     <>
       <div className="flex items-center justify-between">
-          <h1 className="text-lg font-semibold md:text-xl">Resumen</h1>
+          <h1 className="text-xl font-semibold md:text-2xl">Resumen</h1>
       </div>
 
       {isNewUser && <WelcomeBonus />}
@@ -143,11 +143,11 @@ export default function DashboardPage() {
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         <Card className="lg:col-span-1">
           <CardHeader>
-            <CardTitle>Saldo Actual</CardTitle>
+            <CardTitle className="text-base">Saldo Actual</CardTitle>
             <CardDescription>Disponible en tu cuenta.</CardDescription>
           </CardHeader>
           <CardContent>
-            <p className="text-xl font-bold">
+            <p className="text-2xl font-bold">
                 {balance !== null ? `$${balance.toLocaleString('es-AR')}` : <Loader2 className="h-6 w-6 animate-spin" />}
             </p>
           </CardContent>
@@ -155,7 +155,7 @@ export default function DashboardPage() {
         
         <Card className="lg:col-span-2">
             <CardHeader>
-                <CardTitle>Acciones Rápidas</CardTitle>
+                <CardTitle className="text-base">Acciones Rápidas</CardTitle>
                 <CardDescription>Operaciones a un toque.</CardDescription>
             </CardHeader>
             <CardContent className="grid grid-cols-2 md:grid-cols-4 gap-2">
@@ -182,7 +182,7 @@ export default function DashboardPage() {
        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             <Card className="lg:col-span-2">
                 <CardHeader>
-                <CardTitle>Movimientos Recientes</CardTitle>
+                <CardTitle className="text-base">Movimientos Recientes</CardTitle>
                 </CardHeader>
                 <CardContent>
                     {transactions.length > 0 ? (
@@ -219,7 +219,7 @@ export default function DashboardPage() {
 
              <Card>
                 <CardHeader>
-                    <CardTitle>Resumen de Inversiones</CardTitle>
+                    <CardTitle className="text-base">Resumen de Inversiones</CardTitle>
                     <CardDescription>Tu cartera de un vistazo.</CardDescription>
                 </CardHeader>
                 <CardContent>
@@ -234,7 +234,7 @@ export default function DashboardPage() {
                             <Bar dataKey="value" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
                         </BarChart>
                     </ResponsiveContainer>
-                     <Button className="w-full mt-2" size="sm">
+                     <Button className="w-full mt-2" size="sm" onClick={() => router.push('/dashboard/investments')}>
                         <LineChart className="mr-2 h-4 w-4" />
                         Ver mis Inversiones
                     </Button>
