@@ -1,3 +1,4 @@
+
 "use client";
 
 import { Button } from '@/components/ui/button';
@@ -35,20 +36,20 @@ export default function BenefitsDialog() {
           Ver beneficios
         </Button>
       </DialogTrigger>
-      <DialogContent className="sm:max-w-[650px] bg-gray-900/60 backdrop-blur-lg border-white/20 text-white rounded-2xl">
+      <DialogContent className="sm:max-w-2xl bg-card/80 backdrop-blur-sm border-border rounded-xl">
         <DialogHeader>
           <DialogTitle className="text-2xl text-center mb-4">Todo lo que necesitas en un solo lugar</DialogTitle>
           <DialogDescription className="sr-only">Una lista de los beneficios de usar PesoPal.</DialogDescription>
         </DialogHeader>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 py-6">
           {benefits.map((benefit) => (
-            <div key={benefit.title} className="flex items-start gap-4">
+            <div key={benefit.title} className="flex items-start gap-4 p-4 rounded-lg hover:bg-muted/50 transition-colors">
               <div className="p-3 bg-primary/10 rounded-lg flex-shrink-0">
                 {benefit.icon}
               </div>
               <div>
                 <h3 className="font-semibold text-lg mb-1">{benefit.title}</h3>
-                <p className="text-sm text-neutral-300">{benefit.description}</p>
+                <p className="text-sm text-muted-foreground">{benefit.description}</p>
               </div>
             </div>
           ))}
