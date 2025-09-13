@@ -9,9 +9,8 @@ import { useToast } from '@/hooks/use-toast';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { cn } from '@/lib/utils';
 import { useAuth } from '@/hooks/use-auth';
-// import { storage } from '@/lib/firebase';
-// import { ref, uploadString, getDownloadURL } from 'firebase/storage';
-// import type { StorageReference } from 'firebase/storage';
+import { db } from '@/lib/firebase';
+import { doc, updateDoc } from 'firebase/firestore';
 
 
 type Step4Props = {
@@ -86,52 +85,31 @@ export default function Step4FacialPhoto({ onNext, onBack }: Step4Props) {
         
         stopCamera();
         
-        // --- SIMULATION LOGIC ---
-        setTimeout(() => {
-            const dataUrl = photo.toDataURL('image/jpeg');
-            console.log('Simulating facial photo upload for user:', user.uid);
-            console.log('Photo data URL (first 50 chars):', dataUrl.substring(0, 50));
-
-            toast({
-                title: '¡Verificación facial exitosa! (Simulación)',
-                description: 'Hemos confirmado tu identidad.',
-            });
-            
-            setIsImmersive(false);
-            onNext();
-        }, 2000); // Simulate a 2-second processing time
-
-        // --- REAL FIREBASE STORAGE LOGIC (Commented out) ---
-        /*
-        const dataUrl = photo.toDataURL('image/jpeg');
-        const path = `verifications/${user.uid}/facial_photo.jpg`;
-        const storageRef: StorageReference = ref(storage, path);
+        const dataUrl = photo.toDataURL('image/jpeg', 0.9);
         
         try {
-            await uploadString(storageRef, dataUrl, 'data_url');
-            const downloadUrl = await getDownloadURL(storageRef);
-
-            console.log('Facial photo uploaded:', downloadUrl);
-            // Here you would typically save this URL to Firestore
-            // await updateDoc(doc(db, "users", user.uid), { facialPhotoUrl: downloadUrl, verificationStatus: 'review' });
+            const userDocRef = doc(db, "users", user.uid);
+            await updateDoc(userDocRef, {
+                facialPhotoBase64: dataUrl,
+                verificationStatus: 'review'
+            });
 
             toast({
                 title: '¡Verificación facial exitosa!',
-                description: 'Hemos confirmado tu identidad.',
+                description: 'Hemos guardado tu foto de forma segura.',
             });
             onNext();
         } catch (error) {
-            console.error("Error uploading facial photo:", error);
-            toast({
+            console.error("Error saving facial photo to Firestore:", error);
+             toast({
                 variant: 'destructive',
                 title: 'Error al procesar la foto',
                 description: 'No se pudo guardar tu foto. Intenta de nuevo.',
             });
-            setVerificationState('streaming');
+            setVerificationState('streaming'); // Allow user to try again
         } finally {
             setIsImmersive(false);
         }
-        */
     };
     
     useEffect(() => {

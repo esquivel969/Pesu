@@ -8,10 +8,8 @@ import { Loader2, UploadCloud } from 'lucide-react';
 import Image from 'next/image';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/hooks/use-auth';
-// import { storage } from '@/lib/firebase';
-// import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
-// import type { StorageReference } from "firebase/storage";
-
+import { db } from '@/lib/firebase';
+import { doc, updateDoc } from 'firebase/firestore';
 
 type Step2Props = {
     onNext: () => void;
@@ -47,6 +45,16 @@ const FileUploadArea = ({ id, label, onFileChange, preview }: { id: string, labe
     );
 };
 
+// Helper function to convert a File to a Base64 string
+const fileToBase64 = (file: File): Promise<string> => {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.readAsDataURL(file);
+        reader.onload = () => resolve(reader.result as string);
+        reader.onerror = error => reject(error);
+    });
+};
+
 
 export default function Step2DocumentPhoto({ onNext, onBack }: Step2Props) {
     const { user } = useAuth();
@@ -79,62 +87,40 @@ export default function Step2DocumentPhoto({ onNext, onBack }: Step2Props) {
 
         setIsLoading(true);
 
-        // --- SIMULATION LOGIC ---
-        setTimeout(() => {
-            console.log('Simulating upload for user:', user.uid);
-            console.log('Front image:', frontImage.name);
-            console.log('Back image:', backImage.name);
-
-            toast({
-                title: 'Documentos procesados (Simulación)',
-                description: 'Tus imágenes se han validado correctamente.',
-            });
-            
-            setIsLoading(false);
-            onNext();
-        }, 2000); // Simulate a 2-second upload time
-
-        // --- REAL FIREBASE STORAGE LOGIC (Commented out) ---
-        /*
         try {
-            const uploadAndGetURL = async (file: File, path: string): Promise<string> => {
-                const storageRef: StorageReference = ref(storage, path);
-                await uploadBytes(storageRef, file);
-                return getDownloadURL(storageRef);
-            };
+            const frontBase64Promise = fileToBase64(frontImage);
+            const backBase64Promise = fileToBase64(backImage);
 
-            const frontPath = `verifications/${user.uid}/document_front.jpg`;
-            const backPath = `verifications/${user.uid}/document_back.jpg`;
+            const [frontB64, backB64] = await Promise.all([frontBase64Promise, backBase64Promise]);
             
-            const [frontUrl, backUrl] = await Promise.all([
-                uploadAndGetURL(frontImage, frontPath),
-                uploadAndGetURL(backImage, backPath),
-            ]);
-
-            console.log('Files uploaded successfully:');
-            console.log('Front URL:', frontUrl);
-            console.log('Back URL:', backUrl);
-
-            // Here you would typically save these URLs to Firestore
-            // await updateDoc(doc(db, "users", user.uid), { frontDocUrl: frontUrl, backDocUrl: backUrl, verificationStatus: 'pending' });
+            const userDocRef = doc(db, "users", user.uid);
+            await updateDoc(userDocRef, {
+                documentFrontBase64: frontB64,
+                documentBackBase64: backB64,
+                verificationStatus: 'pending_photo'
+            });
 
             toast({
-                title: 'Documentos subidos con éxito',
-                description: 'Hemos guardado tus documentos de forma segura.',
+                title: 'Documentos guardados',
+                description: 'Hemos guardado tus documentos de forma segura en la base de datos.',
             });
 
             onNext();
+
         } catch (error) {
-            console.error("Error uploading documents:", error);
+            console.error("Error saving documents to Firestore:", error);
+            const errorMessage = (error instanceof Error && error.message.includes('size'))
+                ? 'Una de las imágenes es demasiado grande. Intenta con archivos más pequeños.'
+                : 'No se pudieron guardar tus archivos. Por favor, intenta de nuevo.';
+            
             toast({
                 variant: 'destructive',
-                title: 'Error al subir documentos',
-                description: 'No se pudieron guardar tus archivos. Por favor, intenta de nuevo.',
+                title: 'Error al guardar documentos',
+                description: errorMessage,
             });
         } finally {
             setIsLoading(false);
         }
-        */
     }
 
     return (
