@@ -5,6 +5,12 @@
       "description": "Digital banking illustration for hero section",
       "imageUrl": "https://picsum.photos/seed/finance/800/600",
       "imageHint": "digital banking"
+    },
+    {
+      "id": "hero-background-landscape",
+      "description": "Scenic landscape for hero background",
+      "imageUrl": "https://picsum.photos/seed/mountain-landscape/1920/1080",
+      "imageHint": "landscape background"
     }
   ]
 }

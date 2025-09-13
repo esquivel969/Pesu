@@ -1,4 +1,8 @@
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+"use client";
+
+import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { DollarSign, ShieldCheck, Smartphone, Gift } from 'lucide-react';
 
 const benefits = [
@@ -24,32 +28,34 @@ const benefits = [
   },
 ];
 
-export default function Benefits() {
+export default function BenefitsDialog() {
   return (
-    <section id="benefits" className="py-20 md:py-32 bg-background">
-      <div className="container mx-auto px-4 md:px-6">
-        <div className="text-center space-y-4 mb-12">
-          <h2 className="text-3xl md:text-4xl font-bold tracking-tight">Todo lo que necesitas en un solo lugar</h2>
-          <p className="text-lg text-muted-foreground max-w-3xl mx-auto">
-            En PesoPal, te ofrecemos herramientas financieras modernas para simplificar tu vida y potenciar tu crecimiento económico.
-          </p>
-        </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button size="lg" variant="outline" className="bg-white/10 text-white border-white/20 hover:bg-white/20">
+          Ver beneficios
+        </Button>
+      </DialogTrigger>
+      <DialogContent className="sm:max-w-[650px]">
+        <DialogHeader>
+          <DialogTitle className="text-2xl text-center mb-4">Todo lo que necesitas en un solo lugar</DialogTitle>
+        </DialogHeader>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
           {benefits.map((benefit) => (
-            <Card key={benefit.title} className="text-center shadow-md hover:shadow-xl transition-shadow duration-300">
+            <Card key={benefit.title} className="text-center border-0 shadow-none">
               <CardHeader className="items-center">
-                <div className="p-4 bg-accent/10 rounded-full">
+                <div className="p-3 bg-accent/10 rounded-full">
                   {benefit.icon}
                 </div>
-                <CardTitle className="pt-4">{benefit.title}</CardTitle>
+                <CardTitle className="pt-2 text-base">{benefit.title}</CardTitle>
               </CardHeader>
               <CardContent>
-                <p className="text-muted-foreground">{benefit.description}</p>
+                <p className="text-sm text-muted-foreground">{benefit.description}</p>
               </CardContent>
             </Card>
           ))}
         </div>
-      </div>
-    </section>
+      </DialogContent>
+    </Dialog>
   );
 }
