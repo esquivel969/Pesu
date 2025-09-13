@@ -96,7 +96,6 @@ export default function Step2DocumentPhoto({ onNext, onBack }: Step2Props) {
                 description: 'Tus imágenes se han guardado de forma segura.',
             });
 
-            setIsLoading(false);
             onNext();
 
         } catch (error) {
@@ -106,6 +105,7 @@ export default function Step2DocumentPhoto({ onNext, onBack }: Step2Props) {
                 title: 'Error al subir',
                 description: 'No se pudieron guardar tus documentos. Por favor, intenta de nuevo.',
             });
+        } finally {
             setIsLoading(false);
         }
     }
