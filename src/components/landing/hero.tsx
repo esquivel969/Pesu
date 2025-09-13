@@ -14,11 +14,11 @@ export default function Hero() {
   return (
     <section className="relative h-[calc(100vh-80px)] w-full overflow-hidden">
       <Image
-        src="https://picsum.photos/seed/moody-mountains/1920/1080"
-        alt="Paisaje de montañas sombrío"
+        src="https://picsum.photos/seed/snowy-mountains/1920/1080"
+        alt="Paisaje de montañas nevadas"
         fill
         className="object-cover"
-        data-ai-hint="moody landscape"
+        data-ai-hint="snowy mountains"
         priority
       />
       <div className="absolute inset-0 bg-black/60" />
