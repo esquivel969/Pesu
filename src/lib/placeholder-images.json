@@ -1,3 +1,10 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "digital-banking-hero",
+      "description": "Digital banking illustration for hero section",
+      "imageUrl": "https://picsum.photos/seed/finance/800/600",
+      "imageHint": "digital banking"
+    }
+  ]
 }
