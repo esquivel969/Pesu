@@ -9,15 +9,17 @@ export default function Hero() {
   const router = useRouter();
   return (
     <section className="relative h-[calc(100vh-80px)] flex items-center justify-center text-center text-white">
-      <Image
-        src="https://picsum.photos/seed/1/1920/1080"
-        alt="Scenic landscape"
-        fill
-        sizes="100vw"
-        className="object-cover -z-20"
-        data-ai-hint="landscape background"
-        priority
-      />
+      <div className="absolute inset-0 -z-20">
+        <Image
+          src="https://picsum.photos/seed/1/1920/1080"
+          alt="Scenic landscape"
+          fill
+          sizes="100vw"
+          className="object-cover"
+          data-ai-hint="landscape background"
+          priority
+        />
+      </div>
       <div className="absolute inset-0 bg-black/50 -z-10" />
       <div className="container mx-auto px-4 md:px-6">
         <div className="space-y-6 max-w-2xl mx-auto">
