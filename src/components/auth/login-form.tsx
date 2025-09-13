@@ -63,15 +63,13 @@ export default function LoginForm() {
 
   if (loading || user) {
     return (
-      <div className="flex items-center justify-center min-h-screen">
+      <div className="flex items-center justify-center">
         <Loader2 className="h-8 w-8 animate-spin" />
       </div>
     );
   }
 
   return (
-    <Card className="w-full max-w-md shadow-none border-0 bg-transparent p-2 -m-6">
-      <CardContent className="p-6">
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
             <FormField
@@ -111,7 +109,5 @@ export default function LoginForm() {
             </Button>
           </form>
         </Form>
-      </CardContent>
-    </Card>
   );
 }

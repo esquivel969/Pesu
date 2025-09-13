@@ -10,11 +10,11 @@ import { auth } from '@/lib/firebase';
 import { checkFraud } from '@/app/actions/auth-actions';
 
 import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
 import { Loader2, Eye, EyeOff } from 'lucide-react';
+import { ScrollArea } from '../ui/scroll-area';
 
 const formSchema = z.object({
   firstName: z.string().min(1, { message: 'El nombre es obligatorio.' }),
@@ -109,8 +109,8 @@ export default function SignupForm() {
   }
 
   return (
-    <Card className="w-full max-w-md shadow-none border-0 bg-transparent p-2 -m-6">
-      <CardContent className="max-h-[65vh] overflow-y-auto p-6">
+    <ScrollArea className="max-h-[60vh] w-full">
+      <div className="pr-6">
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
             <div className="grid grid-cols-2 gap-4">
@@ -214,7 +214,7 @@ export default function SignupForm() {
             </Button>
           </form>
         </Form>
-      </CardContent>
-    </Card>
+      </div>
+    </ScrollArea>
   );
 }
