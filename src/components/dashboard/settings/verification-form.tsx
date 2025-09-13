@@ -6,9 +6,10 @@ import { Progress } from '@/components/ui/progress';
 import Step1PersonalData from './steps/step1-personal-data';
 import Step2DocumentPhoto from './steps/step2-document-photo';
 import Step3FacialVerification from './steps/step3-facial-verification';
-import Step4Completion from './steps/step4-completion';
+import Step4FacialPhoto from './steps/step4-facial-photo';
+import Step5Completion from './steps/step5-completion';
 
-const TOTAL_STEPS = 4;
+const TOTAL_STEPS = 5;
 
 export default function VerificationForm() {
   const [currentStep, setCurrentStep] = useState(1);
@@ -37,10 +38,9 @@ export default function VerificationForm() {
       {currentStep === 1 && <Step1PersonalData onNext={handleNext} />}
       {currentStep === 2 && <Step2DocumentPhoto onNext={handleNext} onBack={handleBack} />}
       {currentStep === 3 && <Step3FacialVerification onNext={handleNext} onBack={handleBack} />}
-      {currentStep === 4 && <Step4Completion />}
+      {currentStep === 4 && <Step4FacialPhoto onNext={handleNext} onBack={handleBack} />}
+      {currentStep === 5 && <Step5Completion />}
 
-
-      {/* Other steps will be added here */}
     </div>
   );
 }

@@ -90,8 +90,9 @@ export default function Step3FacialVerification({ onNext, onBack }: Step3Props) 
             const processTimer = setTimeout(() => {
                 stopCamera();
                 toast({
-                    title: '¡Verificación facial exitosa!',
-                    description: 'Hemos confirmado tu identidad.',
+                    variant: 'destructive',
+                    title: 'No pudimos verificar tu video',
+                    description: 'Por favor, intenta con una foto.',
                 });
                 onNext();
                 setIsImmersive(false);
@@ -105,6 +106,13 @@ export default function Step3FacialVerification({ onNext, onBack }: Step3Props) 
         return () => stopCamera();
     }, [stopCamera]);
 
+    const handleBackClick = () => {
+        stopCamera();
+        setIsImmersive(false);
+        setVerificationState('idle');
+        onBack();
+    }
+
     const instruction = verificationState === 'streaming' || verificationState === 'processing' 
         ? verificationSteps[currentStepIndex].instruction
         : 'Centra tu rostro en el óvalo y sigue las instrucciones.';
@@ -113,7 +121,7 @@ export default function Step3FacialVerification({ onNext, onBack }: Step3Props) 
         <>
             <Card className={cn("bg-card/80 backdrop-blur-sm border-white/20 text-card-foreground", isImmersive && "hidden")}>
                 <CardHeader>
-                    <CardTitle>Paso 3: Verificación Facial</CardTitle>
+                    <CardTitle>Paso 3: Verificación Facial por Video</CardTitle>
                     <CardDescription>{instruction}</CardDescription>
                 </CardHeader>
                 <CardContent className="flex flex-col justify-center items-center gap-4">
@@ -122,7 +130,7 @@ export default function Step3FacialVerification({ onNext, onBack }: Step3Props) 
                         {verificationState === 'idle' && (
                             <div className="text-center text-muted-foreground p-4">
                                 <Sparkles className="mx-auto h-12 w-12 text-primary/50" />
-                                <p className="mt-4 text-sm">La verificación facial nos ayuda a proteger tu cuenta contra el fraude.</p>
+                                <p className="mt-4 text-sm">La verificación por video nos ayuda a proteger tu cuenta contra el fraude.</p>
                             </div>
                         )}
 
@@ -147,7 +155,7 @@ export default function Step3FacialVerification({ onNext, onBack }: Step3Props) 
                     </div>
                 </CardContent>
                 <CardFooter className="border-t border-white/10 px-6 py-4 flex justify-between items-center">
-                    <Button type="button" variant="ghost" onClick={onBack} disabled={verificationState !== 'idle'}>
+                    <Button type="button" variant="ghost" onClick={handleBackClick} disabled={verificationState !== 'idle' && verificationState !== 'denied'}>
                         Anterior
                     </Button>
                     {verificationState === 'idle' || verificationState === 'denied' ? (
@@ -210,4 +218,3 @@ export default function Step3FacialVerification({ onNext, onBack }: Step3Props) 
         </>
     );
 }
-
