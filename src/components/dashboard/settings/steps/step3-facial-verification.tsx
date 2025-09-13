@@ -60,41 +60,46 @@ export default function Step3FacialVerification({ onNext, onBack }: Step3Props) 
     };
     
     useEffect(() => {
-        if (verificationState === 'countdown') {
-            if (countdown > 0) {
-                const timer = setTimeout(() => setCountdown(countdown - 1), 1000);
-                return () => clearTimeout(timer);
-            } else {
-                setVerificationState('streaming');
-            }
+        if (verificationState === 'countdown' && countdown > 0) {
+            const timer = setTimeout(() => setCountdown(countdown - 1), 1000);
+            return () => clearTimeout(timer);
+        } else if (verificationState === 'countdown' && countdown === 0) {
+            setVerificationState('streaming');
         }
     }, [verificationState, countdown]);
 
     useEffect(() => {
-        if (verificationState === 'streaming') {
-            const step = verificationSteps[currentStepIndex];
-            const timer = setTimeout(() => {
-                if (currentStepIndex < verificationSteps.length - 1) {
-                    setCurrentStepIndex(currentStepIndex + 1);
-                    setHighlightOval(true);
-                    setTimeout(() => setHighlightOval(false), 500); 
-                } else {
-                    setVerificationState('processing');
-                    setTimeout(() => {
-                        stopCamera();
-                        toast({
-                            title: '¡Verificación facial exitosa!',
-                            description: 'Hemos confirmado tu identidad.',
-                        });
-                        onNext();
-                        setIsImmersive(false);
-                    }, step.duration);
-                }
-            }, step.duration);
+        if (verificationState !== 'streaming') return;
 
-            return () => clearTimeout(timer);
+        const step = verificationSteps[currentStepIndex];
+        const timer = setTimeout(() => {
+            if (currentStepIndex < verificationSteps.length - 1) {
+                setCurrentStepIndex(currentStepIndex + 1);
+                setHighlightOval(true);
+                setTimeout(() => setHighlightOval(false), 500); 
+            } else {
+                setVerificationState('processing');
+            }
+        }, step.duration);
+
+        return () => clearTimeout(timer);
+    }, [verificationState, currentStepIndex]);
+    
+    useEffect(() => {
+        if (verificationState === 'processing') {
+            const processTimer = setTimeout(() => {
+                stopCamera();
+                toast({
+                    title: '¡Verificación facial exitosa!',
+                    description: 'Hemos confirmado tu identidad.',
+                });
+                onNext();
+                setIsImmersive(false);
+            }, verificationSteps[verificationSteps.length - 1].duration);
+
+            return () => clearTimeout(processTimer);
         }
-    }, [verificationState, currentStepIndex, onNext, toast, stopCamera]);
+    }, [verificationState, onNext, stopCamera, toast]);
 
     useEffect(() => {
         return () => stopCamera();
@@ -104,75 +109,22 @@ export default function Step3FacialVerification({ onNext, onBack }: Step3Props) 
         ? verificationSteps[currentStepIndex].instruction
         : 'Centra tu rostro en el óvalo y sigue las instrucciones.';
     
-    const ImmersiveView = () => (
-        <div className="fixed inset-0 bg-black z-50 flex flex-col items-center justify-center">
-            <video 
-                ref={videoRef} 
-                className="absolute inset-0 w-full h-full object-cover"
-                autoPlay 
-                muted 
-                playsInline
-            />
-            <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                <svg className="w-full h-full" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice">
-                    <defs>
-                        <mask id="oval-mask-immersive">
-                            <rect width="100" height="100" fill="white" />
-                            <ellipse cx="50" cy="50" rx="30" ry="40" fill="black" />
-                        </mask>
-                    </defs>
-                    <rect width="100" height="100" fill="rgba(0,0,0,0.7)" mask="url(#oval-mask-immersive)" />
-                    <ellipse cx="50" cy="50" rx="30" ry="40" fill="none" stroke={highlightOval ? 'hsl(var(--primary))' : 'white'} strokeWidth="1" className="transition-all duration-300" />
-                </svg>
-            </div>
-            <div className="relative text-white text-center p-8 z-10">
-                {verificationState === 'countdown' && (
-                    <p className="text-8xl font-bold">{countdown > 0 ? countdown : '...'}</p>
-                )}
-                {(verificationState === 'streaming' || verificationState === 'processing') && (
-                     <>
-                        <h2 className="text-2xl font-semibold">{instruction}</h2>
-                        {verificationState === 'processing' && (
-                            <Loader2 className="h-10 w-10 animate-spin text-white mt-4" />
-                        )}
-                     </>
-                )}
-            </div>
-        </div>
-    );
-
-    if (isImmersive) {
-        return <ImmersiveView />;
-    }
-
     return (
-        <Card className="bg-card/80 backdrop-blur-sm border-white/20 text-card-foreground">
+        <Card className={cn("bg-card/80 backdrop-blur-sm border-white/20 text-card-foreground", isImmersive && "hidden")}>
             <CardHeader>
                 <CardTitle>Paso 3: Verificación Facial</CardTitle>
                 <CardDescription>{instruction}</CardDescription>
             </CardHeader>
             <CardContent className="flex flex-col justify-center items-center gap-4">
                 <div className="w-[300px] h-[400px] md:w-[400px] md:h-[300px] rounded-lg bg-black/50 overflow-hidden relative flex justify-center items-center">
-                    <video 
-                        ref={videoRef} 
-                        className={cn("w-full h-full object-cover transition-opacity duration-500 opacity-0", (verificationState === 'starting' || verificationState === 'streaming') && 'opacity-100')}
-                        autoPlay 
-                        muted 
-                        playsInline
-                    />
-
+                    
                     {verificationState === 'idle' && (
                          <div className="text-center text-muted-foreground p-4">
                             <Sparkles className="mx-auto h-12 w-12 text-primary/50" />
                             <p className="mt-4 text-sm">La verificación facial nos ayuda a proteger tu cuenta contra el fraude.</p>
                         </div>
                     )}
-                    {verificationState === 'starting' && (
-                         <div className="absolute inset-0 flex flex-col items-center justify-center text-center text-white">
-                            <Loader2 className="mx-auto h-8 w-8 animate-spin" />
-                            <p className="mt-2 text-sm">Iniciando cámara...</p>
-                        </div>
-                    )}
+
                     {verificationState === 'denied' && (
                         <div className="w-full p-4">
                             <Alert variant="destructive">
@@ -182,6 +134,13 @@ export default function Step3FacialVerification({ onNext, onBack }: Step3Props) 
                                 No pudimos acceder a tu cámara. Por favor, verifica los permisos y vuelve a intentarlo.
                                 </AlertDescription>
                             </Alert>
+                        </div>
+                    )}
+
+                    {(verificationState === 'starting') && (
+                         <div className="absolute inset-0 flex flex-col items-center justify-center text-center text-white bg-black/50">
+                            <Loader2 className="mx-auto h-8 w-8 animate-spin" />
+                            <p className="mt-2 text-sm">Iniciando cámara...</p>
                         </div>
                     )}
                 </div>
@@ -206,6 +165,46 @@ export default function Step3FacialVerification({ onNext, onBack }: Step3Props) 
                     </Button>
                 )}
             </CardFooter>
+            
+            <div
+                className={cn(
+                    "fixed inset-0 z-50 flex-col items-center justify-center bg-black",
+                    isImmersive ? "flex" : "hidden"
+                )}
+            >
+                <video 
+                    ref={videoRef} 
+                    className="absolute inset-0 w-full h-full object-cover"
+                    autoPlay 
+                    muted 
+                    playsInline
+                />
+                <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                    <svg className="w-full h-full" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice">
+                        <defs>
+                            <mask id="oval-mask-immersive">
+                                <rect width="100" height="100" fill="white" />
+                                <ellipse cx="50" cy="50" rx="30" ry="40" fill="black" />
+                            </mask>
+                        </defs>
+                        <rect width="100" height="100" fill="rgba(0,0,0,0.7)" mask="url(#oval-mask-immersive)" />
+                        <ellipse cx="50" cy="50" rx="30" ry="40" fill="none" stroke={highlightOval ? 'hsl(var(--primary))' : 'white'} strokeWidth="0.5" className="transition-all duration-300" />
+                    </svg>
+                </div>
+                <div className="relative text-white text-center p-8 z-10">
+                    {verificationState === 'countdown' && (
+                        <p className="text-8xl font-bold">{countdown > 0 ? countdown : '...'}</p>
+                    )}
+                    {(verificationState === 'streaming' || verificationState === 'processing') && (
+                        <>
+                            <h2 className="text-2xl font-semibold mb-4">{instruction}</h2>
+                            {verificationState === 'processing' && (
+                                <Loader2 className="h-10 w-10 animate-spin text-white mx-auto" />
+                            )}
+                        </>
+                    )}
+                </div>
+            </div>
         </Card>
     );
 }
