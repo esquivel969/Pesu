@@ -10,7 +10,7 @@ export default function Hero() {
   return (
     <section className="relative h-[calc(100vh-80px)] flex items-center justify-center text-center text-white">
       <Image
-        src="https://picsum.photos/seed/landscape-background/1920/1080"
+        src="https://picsum.photos/seed/1/1920/1080"
         alt="Scenic landscape"
         fill
         sizes="100vw"
