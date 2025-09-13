@@ -9,7 +9,7 @@ import Image from 'next/image';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/hooks/use-auth';
 import { storage } from '@/lib/firebase';
-import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
+import { ref, uploadBytes, getDownloadURL, type StorageReference } from 'firebase/storage';
 
 type Step2Props = {
     onNext: () => void;
@@ -65,6 +65,13 @@ export default function Step2DocumentPhoto({ onNext, onBack }: Step2Props) {
         }
     };
     
+    // Helper function to upload a file and get its URL
+    const uploadAndGetURL = async (file: File, storageRef: StorageReference): Promise<string> => {
+        await uploadBytes(storageRef, file);
+        const url = await getDownloadURL(storageRef);
+        return url;
+    };
+
     async function onSubmit() {
         if (!frontImage || !backImage || !user) {
             toast({
@@ -78,20 +85,13 @@ export default function Step2DocumentPhoto({ onNext, onBack }: Step2Props) {
         setIsLoading(true);
         
         try {
-            // Create storage references
             const frontImageRef = ref(storage, `verifications/${user.uid}/document_front.jpg`);
             const backImageRef = ref(storage, `verifications/${user.uid}/document_back.jpg`);
 
-            // Create upload promises
-            const uploadFrontPromise = uploadBytes(frontImageRef, frontImage);
-            const uploadBackPromise = uploadBytes(backImageRef, backImage);
-            
-            // Await both promises to complete in parallel
-            const [frontUploadResult, backUploadResult] = await Promise.all([uploadFrontPromise, uploadBackPromise]);
-
-            // Get download URLs
-            const frontImageUrl = await getDownloadURL(frontUploadResult.ref);
-            const backImageUrl = await getDownloadURL(backUploadResult.ref);
+            const [frontImageUrl, backImageUrl] = await Promise.all([
+                uploadAndGetURL(frontImage, frontImageRef),
+                uploadAndGetURL(backImage, backImageRef),
+            ]);
 
             console.log('Front Image URL:', frontImageUrl);
             console.log('Back Image URL:', backImageUrl);
