@@ -68,8 +68,7 @@ export default function Step2DocumentPhoto({ onNext, onBack }: Step2Props) {
     // Helper function to upload a file and get its URL
     const uploadAndGetURL = async (file: File, storageRef: StorageReference): Promise<string> => {
         await uploadBytes(storageRef, file);
-        const url = await getDownloadURL(storageRef);
-        return url;
+        return getDownloadURL(storageRef);
     };
 
     async function onSubmit() {

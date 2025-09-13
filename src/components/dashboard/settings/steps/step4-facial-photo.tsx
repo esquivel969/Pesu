@@ -39,6 +39,7 @@ export default function Step4FacialPhoto({ onNext, onBack }: Step4Props) {
             const stream = await navigator.mediaDevices.getUserMedia({ video: true });
             if (videoRef.current) {
                 videoRef.current.srcObject = stream;
+                await videoRef.current.play();
             }
             setIsImmersive(true);
             setVerificationState('streaming');
@@ -62,6 +63,7 @@ export default function Step4FacialPhoto({ onNext, onBack }: Step4Props) {
             });
             return;
         }
+        
         setVerificationState('processing');
         
         const video = videoRef.current;
@@ -70,25 +72,29 @@ export default function Step4FacialPhoto({ onNext, onBack }: Step4Props) {
         photo.height = video.videoHeight;
         const context = photo.getContext('2d');
         
-        if (context) {
-            context.translate(video.videoWidth, 0);
-            context.scale(-1, 1);
-            context.drawImage(video, 0, 0, video.videoWidth, video.videoHeight);
+        if (!context) {
+            setVerificationState('streaming');
+            toast({ variant: 'destructive', title: 'Error', description: 'No se pudo procesar la imagen.' });
+            return;
         }
+
+        context.translate(video.videoWidth, 0);
+        context.scale(-1, 1);
+        context.drawImage(video, 0, 0, video.videoWidth, video.videoHeight);
         
         stopCamera();
         
         photo.toBlob(async (blob) => {
             if (!blob) {
-                toast({ variant: 'destructive', title: 'Error', description: 'No se pudo generar la imagen.' });
                 setVerificationState('streaming');
+                toast({ variant: 'destructive', title: 'Error', description: 'No se pudo generar la imagen.' });
                 return;
             }
 
             try {
-                const photoRef = ref(storage, `verifications/${user.uid}/facial_photo.jpg`);
-                await uploadBytes(photoRef, blob);
-                const photoUrl = await getDownloadURL(photoRef);
+                const photoStorageRef = ref(storage, `verifications/${user.uid}/facial_photo.jpg`);
+                await uploadBytes(photoStorageRef, blob);
+                const photoUrl = await getDownloadURL(photoStorageRef);
                 console.log('Facial Photo URL:', photoUrl);
 
                 toast({
@@ -96,8 +102,6 @@ export default function Step4FacialPhoto({ onNext, onBack }: Step4Props) {
                     description: 'Hemos confirmado tu identidad.',
                 });
                 onNext();
-                setIsImmersive(false);
-
             } catch (error) {
                 console.error("Error uploading facial photo:", error);
                 toast({
@@ -106,6 +110,8 @@ export default function Step4FacialPhoto({ onNext, onBack }: Step4Props) {
                     description: 'No se pudo guardar tu foto. Intenta de nuevo.',
                 });
                  setVerificationState('streaming');
+            } finally {
+                setIsImmersive(false);
             }
         }, 'image/jpeg');
     };
