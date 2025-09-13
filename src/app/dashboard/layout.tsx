@@ -13,6 +13,9 @@ import {
   LogOut,
   ChevronLeft,
   ChevronRight,
+  CreditCard,
+  Percent,
+  Film,
 } from 'lucide-react';
 
 import { Badge } from '@/components/ui/badge';
@@ -44,6 +47,29 @@ const navItems = [
     { href: '/dashboard', icon: Home, label: 'Resumen' },
     { href: '/dashboard/investments', icon: LineChart, label: 'Inversiones' },
 ];
+
+const notifications = [
+    {
+        icon: <CreditCard className="h-5 w-5" />,
+        title: '¡Bono acreditado!',
+        description: 'Hemos sumado $10.000 ARS a tu cuenta.',
+    },
+    {
+        icon: <Percent className="h-5 w-5" />,
+        title: '30% de reintegro en COTO',
+        description: 'Válido todos los martes del mes.',
+    },
+    {
+        icon: <Percent className="h-5 w-5" />,
+        title: '15% de descuento en YPF',
+        description: 'Ahorrá en combustible los miércoles.',
+    },
+    {
+        icon: <Film className="h-5 w-5" />,
+        title: '2x1 en Cinemark',
+        description: 'Disfrutá del mejor cine.',
+    },
+]
 
 
 export default function DashboardLayout({
@@ -135,6 +161,30 @@ export default function DashboardLayout({
           <div className="w-full flex-1">
             {/* Optional: Add a search bar or other header content here */}
           </div>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+                <Button variant="ghost" size="icon" className="relative">
+                     <Bell className="h-5 w-5" />
+                     <Badge className="absolute -top-1 -right-1 h-4 w-4 justify-center p-0 text-xs">
+                        {notifications.length}
+                     </Badge>
+                     <span className="sr-only">Toggle notifications</span>
+                </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-80">
+                <DropdownMenuLabel>Notificaciones</DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                {notifications.map((notification, index) => (
+                    <DropdownMenuItem key={index} className="flex items-start gap-3">
+                        <div className="text-primary mt-1">{notification.icon}</div>
+                        <div>
+                            <p className="font-semibold">{notification.title}</p>
+                            <p className="text-xs text-muted-foreground">{notification.description}</p>
+                        </div>
+                    </DropdownMenuItem>
+                ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
             {user && (
                  <DropdownMenu>
                     <DropdownMenuTrigger asChild>
