@@ -135,7 +135,7 @@ export default function DashboardPage() {
   return (
     <>
       <div className="flex items-center justify-between">
-          <h1 className="text-lg font-semibold md:text-2xl">Resumen</h1>
+          <h1 className="text-xl font-semibold md:text-2xl">Resumen</h1>
       </div>
 
       {isNewUser && <WelcomeBonus />}
@@ -147,7 +147,7 @@ export default function DashboardPage() {
             <CardDescription>Disponible en tu cuenta.</CardDescription>
           </CardHeader>
           <CardContent>
-            <p className="text-4xl font-bold">
+            <p className="text-3xl font-bold">
                 {balance !== null ? `$${balance.toLocaleString('es-AR')}` : <Loader2 className="h-8 w-8 animate-spin" />}
             </p>
           </CardContent>
