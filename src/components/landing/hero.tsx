@@ -10,7 +10,7 @@ export default function Hero() {
   return (
     <div className="relative h-[calc(100vh-80px)] w-full overflow-hidden">
       <Image
-        src="https://picsum.photos/seed/mountains/1920/1080"
+        src="https://picsum.photos/seed/hd-landscape/1920/1080"
         alt="Paisaje montañoso de fondo"
         fill
         className="object-cover"
