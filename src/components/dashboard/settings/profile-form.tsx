@@ -12,7 +12,7 @@ import * as z from 'zod';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 
 const formSchema = z.object({
@@ -33,11 +33,21 @@ export default function ProfileForm() {
     const form = useForm<z.infer<typeof formSchema>>({
         resolver: zodResolver(formSchema),
         defaultValues: {
-            firstName: user?.displayName?.split(' ')[0] || '',
-            lastName: user?.displayName?.split(' ').slice(1).join(' ') || '',
-            email: user?.email || '',
+            firstName: '',
+            lastName: '',
+            email: '',
         },
     });
+
+    useEffect(() => {
+        if (user) {
+            form.reset({
+                firstName: user.displayName?.split(' ')[0] || '',
+                lastName: user.displayName?.split(' ').slice(1).join(' ') || '',
+                email: user.email || '',
+            });
+        }
+    }, [user, form]);
 
     const getInitials = (email: string | null | undefined) => {
         return email ? email.charAt(0).toUpperCase() : 'U';
