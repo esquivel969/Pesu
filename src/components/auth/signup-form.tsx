@@ -7,7 +7,6 @@ import * as z from 'zod';
 import { useRouter } from 'next/navigation';
 import { createUserWithEmailAndPassword, updateProfile } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
-import { checkFraud } from '@/app/actions/auth-actions';
 
 import { Button } from '@/components/ui/button';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
@@ -68,19 +67,7 @@ export default function SignupForm() {
     setIsLoading(true);
 
     try {
-      // 1. Fraud Detection
-      const fraudCheckResult = await checkFraud(values.email);
-      if (fraudCheckResult.isSuspicious) {
-        toast({
-          variant: 'destructive',
-          title: 'Registro bloqueado',
-          description: fraudCheckResult.reason || 'Se detectó actividad sospechosa.',
-        });
-        setIsLoading(false);
-        return;
-      }
-
-      // 2. Create user in Firebase
+      // 1. Create user in Firebase
       const userCredential = await createUserWithEmailAndPassword(auth, values.email, values.password);
       await updateProfile(userCredential.user, {
         displayName: `${values.firstName} ${values.lastName}`

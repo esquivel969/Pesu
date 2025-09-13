@@ -2,13 +2,13 @@ import { initializeApp, getApps, getApp } from "firebase/app";
 import { getAuth } from "firebase/auth";
 
 const firebaseConfig = {
-  apiKey: "AIzaSyCNe3u-i-WfgSDAJJRHESWljxjzI7yrY5g",
-  authDomain: "stakke-1aa99.firebaseapp.com",
-  projectId: "stakke-1aa99",
-  storageBucket: "stakke-1aa99.firebasestorage.app",
-  messagingSenderId: "61261937260",
-  appId: "1:61261937260:web:f9ed5c9a37c6f325343649",
-  measurementId: "G-62GWXX5JR2"
+  "projectId": "studio-6041544708-3fde2",
+  "appId": "1:181789988197:web:3082ee7ccf4168fca37d8c",
+  "storageBucket": "studio-6041544708-3fde2.firebasestorage.app",
+  "apiKey": "AIzaSyD5nvIRybk25C2p6ZqJ5Ru0PgyHq_GGXbE",
+  "authDomain": "studio-6041544708-3fde2.firebaseapp.com",
+  "measurementId": "",
+  "messagingSenderId": "181789988197"
 };
 
 const app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
