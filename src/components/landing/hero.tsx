@@ -21,7 +21,7 @@ export default function Hero() {
         data-ai-hint="snowy mountains"
         priority
       />
-      <div className="absolute inset-0 bg-black/60" />
+      <div className="absolute inset-0 bg-black/50" />
       <div className="relative z-10 flex h-full items-center justify-center">
         <div 
           className={`container mx-auto px-4 text-center text-white transition-opacity duration-300 ${isDialogOpen ? 'opacity-0' : 'opacity-100'}`}
