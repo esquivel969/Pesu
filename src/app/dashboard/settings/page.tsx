@@ -11,7 +11,7 @@ export default function SettingsPage() {
 
         <div className="relative flex-1 rounded-xl mt-4 flex justify-center items-center overflow-hidden p-4 md:p-0">
             <Image
-                src="https://picsum.photos/seed/abstract-art/1200/800"
+                src="https://picsum.photos/seed/cool-background/1200/800"
                 alt="Fondo abstracto"
                 fill
                 className="object-cover"

@@ -4,6 +4,7 @@
 import { useState } from 'react';
 import { Progress } from '@/components/ui/progress';
 import Step1PersonalData from './steps/step1-personal-data';
+import Step2DocumentPhoto from './steps/step2-document-photo';
 
 const TOTAL_STEPS = 4;
 
@@ -32,6 +33,8 @@ export default function VerificationForm() {
       </div>
       
       {currentStep === 1 && <Step1PersonalData onNext={handleNext} />}
+      {currentStep === 2 && <Step2DocumentPhoto onNext={handleNext} onBack={handleBack} />}
+
 
       {/* Other steps will be added here */}
     </div>
