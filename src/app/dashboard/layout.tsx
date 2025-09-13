@@ -42,6 +42,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { useState } from 'react';
 import { cn } from '@/lib/utils';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import NotificationItem from '@/components/dashboard/notification-item';
 
 const navItems = [
     { href: '/dashboard', icon: Home, label: 'Resumen' },
@@ -50,24 +51,28 @@ const navItems = [
 
 const notifications = [
     {
-        icon: <CreditCard className="h-5 w-5" />,
+        icon: <CreditCard className="h-8 w-8 text-primary" />,
         title: '¡Bono acreditado!',
-        description: 'Hemos sumado $10.000 ARS a tu cuenta.',
+        description: 'Hemos sumado $10.000 ARS a tu cuenta. ¡Disfrútalos!',
+        details: 'Este bono de bienvenida es un regalo por unirte a la familia PesoPal. Puedes usarlo para lo que quieras: transferir, pagar servicios o empezar a invertir.'
     },
     {
-        icon: <Percent className="h-5 w-5" />,
+        icon: <Percent className="h-8 w-8 text-primary" />,
         title: '30% de reintegro en COTO',
         description: 'Válido todos los martes del mes.',
+        details: 'Aprovecha un 30% de reintegro en todas tus compras en supermercados COTO pagando con tu tarjeta PesoPal. Válido los días martes. Tope de reintegro: $5.000 ARS por mes.'
     },
     {
-        icon: <Percent className="h-5 w-5" />,
+        icon: <Percent className="h-8 w-8 text-primary" />,
         title: '15% de descuento en YPF',
         description: 'Ahorrá en combustible los miércoles.',
+        details: 'Cargá combustible en estaciones de servicio YPF los días miércoles y obtené un 15% de descuento en el acto. Tope de descuento: $3.000 ARS por carga.'
     },
     {
-        icon: <Film className="h-5 w-5" />,
+        icon: <Film className="h-8 w-8 text-primary" />,
         title: '2x1 en Cinemark',
         description: 'Disfrutá del mejor cine.',
+        details: 'Comprá una entrada para cualquier función en Cinemark y te regalamos la segunda. Válido para funciones 2D y 3D todos los días.'
     },
 ]
 
@@ -174,14 +179,8 @@ export default function DashboardLayout({
             <DropdownMenuContent align="end" className="w-80">
                 <DropdownMenuLabel>Notificaciones</DropdownMenuLabel>
                 <DropdownMenuSeparator />
-                {notifications.map((notification, index) => (
-                    <DropdownMenuItem key={index} className="flex items-start gap-3">
-                        <div className="text-primary mt-1">{notification.icon}</div>
-                        <div>
-                            <p className="font-semibold">{notification.title}</p>
-                            <p className="text-xs text-muted-foreground">{notification.description}</p>
-                        </div>
-                    </DropdownMenuItem>
+                 {notifications.map((notification, index) => (
+                    <NotificationItem key={index} notification={notification} />
                 ))}
             </DropdownMenuContent>
           </DropdownMenu>
