@@ -135,20 +135,20 @@ export default function DashboardPage() {
   return (
     <>
       <div className="flex items-center justify-between">
-          <h1 className="text-xl font-semibold md:text-2xl">Resumen</h1>
+          <h1 className="text-lg font-semibold md:text-xl">Resumen</h1>
       </div>
 
       {isNewUser && <WelcomeBonus />}
 
-      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         <Card className="lg:col-span-1">
           <CardHeader>
             <CardTitle>Saldo Actual</CardTitle>
             <CardDescription>Disponible en tu cuenta.</CardDescription>
           </CardHeader>
           <CardContent>
-            <p className="text-3xl font-bold">
-                {balance !== null ? `$${balance.toLocaleString('es-AR')}` : <Loader2 className="h-8 w-8 animate-spin" />}
+            <p className="text-xl font-bold">
+                {balance !== null ? `$${balance.toLocaleString('es-AR')}` : <Loader2 className="h-6 w-6 animate-spin" />}
             </p>
           </CardContent>
         </Card>
@@ -156,30 +156,30 @@ export default function DashboardPage() {
         <Card className="lg:col-span-2">
             <CardHeader>
                 <CardTitle>Acciones Rápidas</CardTitle>
-                <CardDescription>Tus operaciones más frecuentes a un toque.</CardDescription>
+                <CardDescription>Operaciones a un toque.</CardDescription>
             </CardHeader>
-            <CardContent className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                <Button variant="outline" className="flex flex-col h-24 w-full">
-                    <Landmark className="h-8 w-8 mb-2"/>
+            <CardContent className="grid grid-cols-2 md:grid-cols-4 gap-2">
+                <Button variant="outline" className="flex flex-col h-20 w-full text-xs">
+                    <Landmark className="h-6 w-6 mb-1"/>
                     <span>Depositar</span>
                 </Button>
-                <Button variant="outline" className="flex flex-col h-24 w-full">
-                    <Send className="h-8 w-8 mb-2"/>
+                <Button variant="outline" className="flex flex-col h-20 w-full text-xs">
+                    <Send className="h-6 w-6 mb-1"/>
                     <span>Transferir</span>
                 </Button>
-                 <Button variant="outline" className="flex flex-col h-24 w-full">
-                    <Wallet className="h-8 w-8 mb-2"/>
+                 <Button variant="outline" className="flex flex-col h-20 w-full text-xs">
+                    <Wallet className="h-6 w-6 mb-1"/>
                     <span>Pagar</span>
                 </Button>
-                 <Button variant="outline" className="flex flex-col h-24 w-full">
-                    <PieChart className="h-8 w-8 mb-2"/>
+                 <Button variant="outline" className="flex flex-col h-20 w-full text-xs">
+                    <PieChart className="h-6 w-6 mb-1"/>
                     <span>Analizar</span>
                 </Button>
             </CardContent>
         </Card>
       </div>
 
-       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             <Card className="lg:col-span-2">
                 <CardHeader>
                 <CardTitle>Movimientos Recientes</CardTitle>
@@ -189,29 +189,29 @@ export default function DashboardPage() {
                         <div className="space-y-4">
                             {transactions.map((t) => (
                             <div key={t.id} className="flex items-center justify-between">
-                                <div className="flex items-center gap-4">
-                                <Avatar className="h-10 w-10 bg-muted">
+                                <div className="flex items-center gap-3">
+                                <Avatar className="h-9 w-9 bg-muted">
                                     <AvatarFallback>
                                     {t.type === 'deposit' ? 
-                                        <ArrowDownLeft className="h-5 w-5 text-green-500" /> : 
-                                        <ArrowUpRight className="h-5 w-5 text-red-500" />}
+                                        <ArrowDownLeft className="h-4 w-4 text-green-500" /> : 
+                                        <ArrowUpRight className="h-4 w-4 text-red-500" />}
                                     </AvatarFallback>
                                 </Avatar>
                                 <div>
-                                    <p className="font-medium">{t.description}</p>
-                                    <p className="text-sm text-muted-foreground">{t.date}</p>
+                                    <p className="font-medium text-sm">{t.description}</p>
+                                    <p className="text-xs text-muted-foreground">{t.date}</p>
                                 </div>
                                 </div>
-                                <p className={`font-semibold ${t.type === 'deposit' ? 'text-green-500' : 'text-foreground'}`}>
+                                <p className={`font-semibold text-sm ${t.type === 'deposit' ? 'text-green-500' : 'text-foreground'}`}>
                                 {t.type === 'deposit' ? '+' : '-'}${t.amount.toLocaleString('es-AR')}
                                 </p>
                             </div>
                             ))}
                         </div>
                     ) : (
-                        <div className="text-center py-8">
-                            <p className="text-muted-foreground">No hay movimientos recientes.</p>
-                            <p className="text-sm text-muted-foreground">Tu historial de transacciones aparecerá aquí.</p>
+                        <div className="text-center py-6">
+                            <p className="text-sm text-muted-foreground">No hay movimientos recientes.</p>
+                            <p className="text-xs text-muted-foreground">Tu historial de transacciones aparecerá aquí.</p>
                         </div>
                     )}
                 </CardContent>
@@ -223,18 +223,18 @@ export default function DashboardPage() {
                     <CardDescription>Tu cartera de un vistazo.</CardDescription>
                 </CardHeader>
                 <CardContent>
-                    <div className="flex items-center justify-between mb-4">
-                        <span className="text-muted-foreground">Total Invertido</span>
-                        <span className="font-bold text-2xl">$100,000 ARS</span>
+                    <div className="flex items-center justify-between mb-2">
+                        <span className="text-sm text-muted-foreground">Total Invertido</span>
+                        <span className="font-bold text-lg">$100,000 ARS</span>
                     </div>
-                     <ResponsiveContainer width="100%" height={150}>
-                        <BarChart data={investmentData} margin={{ top: 10, right: 0, left: -20, bottom: 0 }}>
-                            <XAxis dataKey="name" stroke="#888888" fontSize={12} tickLine={false} axisLine={false}/>
-                            <YAxis stroke="#888888" fontSize={12} tickLine={false} axisLine={false} tickFormatter={(value) => `$${Number(value) / 1000}k`}/>
+                     <ResponsiveContainer width="100%" height={120}>
+                        <BarChart data={investmentData} margin={{ top: 10, right: 0, left: -20, bottom: -10 }}>
+                            <XAxis dataKey="name" stroke="#888888" fontSize={10} tickLine={false} axisLine={false}/>
+                            <YAxis stroke="#888888" fontSize={10} tickLine={false} axisLine={false} tickFormatter={(value) => `$${Number(value) / 1000}k`}/>
                             <Bar dataKey="value" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
                         </BarChart>
                     </ResponsiveContainer>
-                     <Button className="w-full mt-4">
+                     <Button className="w-full mt-2" size="sm">
                         <LineChart className="mr-2 h-4 w-4" />
                         Ver mis Inversiones
                     </Button>
