@@ -70,7 +70,7 @@ export default function LoginForm() {
   }
 
   return (
-    <Card className="w-full max-w-md shadow-none border-0">
+    <Card className="w-full max-w-md shadow-none border-0 bg-transparent">
       <CardHeader className="text-center">
         <Link href="/" className="mx-auto mb-4">
             <Landmark className="h-12 w-12 text-primary" />
