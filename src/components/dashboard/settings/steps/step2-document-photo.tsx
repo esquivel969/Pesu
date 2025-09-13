@@ -8,8 +8,6 @@ import { Loader2, UploadCloud } from 'lucide-react';
 import Image from 'next/image';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/hooks/use-auth';
-import { storage } from '@/lib/firebase';
-import { ref, uploadBytes, getDownloadURL, type StorageReference } from 'firebase/storage';
 
 type Step2Props = {
     onNext: () => void;
@@ -64,54 +62,43 @@ export default function Step2DocumentPhoto({ onNext, onBack }: Step2Props) {
             setBackPreview(URL.createObjectURL(file));
         }
     };
-    
-    // Helper function to upload a file and get its URL
-    const uploadAndGetURL = async (file: File, storageRef: StorageReference): Promise<string> => {
-        await uploadBytes(storageRef, file);
-        return getDownloadURL(storageRef);
-    };
 
     async function onSubmit() {
         if (!frontImage || !backImage || !user) {
             toast({
                 variant: 'destructive',
                 title: 'Faltan datos',
-                description: 'Por favor, sube ambas imágenes y asegúrate de haber iniciado sesión.',
+                description: 'Por favor, sube ambas imágenes.',
             });
             return;
         }
 
         setIsLoading(true);
         
-        try {
-            const frontImageRef = ref(storage, `verifications/${user.uid}/document_front.jpg`);
-            const backImageRef = ref(storage, `verifications/${user.uid}/document_back.jpg`);
+        // Simulate file upload
+        setTimeout(() => {
+            try {
+                console.log('Simulating upload for user:', user.uid);
+                console.log('Front image:', frontImage.name);
+                console.log('Back image:', backImage.name);
 
-            const [frontImageUrl, backImageUrl] = await Promise.all([
-                uploadAndGetURL(frontImage, frontImageRef),
-                uploadAndGetURL(backImage, backImageRef),
-            ]);
+                toast({
+                    title: 'Documentos procesados',
+                    description: 'Tus imágenes se han validado (simulación).',
+                });
 
-            console.log('Front Image URL:', frontImageUrl);
-            console.log('Back Image URL:', backImageUrl);
-
-            toast({
-                title: 'Documentos subidos',
-                description: 'Tus imágenes se han guardado de forma segura.',
-            });
-
-            onNext();
-
-        } catch (error) {
-            console.error("Error uploading images:", error);
-            toast({
-                variant: 'destructive',
-                title: 'Error al subir',
-                description: 'No se pudieron guardar tus documentos. Por favor, intenta de nuevo.',
-            });
-        } finally {
-            setIsLoading(false);
-        }
+                onNext();
+            } catch (error) {
+                console.error("Error during simulation:", error);
+                toast({
+                    variant: 'destructive',
+                    title: 'Error en la simulación',
+                    description: 'No se pudo completar el paso. Por favor, intenta de nuevo.',
+                });
+            } finally {
+                setIsLoading(false);
+            }
+        }, 2000); // Simulate a 2-second upload time
     }
 
     return (

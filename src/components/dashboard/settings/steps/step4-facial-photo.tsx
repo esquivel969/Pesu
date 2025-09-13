@@ -9,8 +9,7 @@ import { useToast } from '@/hooks/use-toast';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { cn } from '@/lib/utils';
 import { useAuth } from '@/hooks/use-auth';
-import { storage } from '@/lib/firebase';
-import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
+
 
 type Step4Props = {
     onNext: () => void;
@@ -84,36 +83,36 @@ export default function Step4FacialPhoto({ onNext, onBack }: Step4Props) {
         
         stopCamera();
         
-        photo.toBlob(async (blob) => {
-            if (!blob) {
-                setVerificationState('streaming');
-                toast({ variant: 'destructive', title: 'Error', description: 'No se pudo generar la imagen.' });
-                return;
-            }
-
+        // Simulate upload
+        setTimeout(() => {
             try {
-                const photoStorageRef = ref(storage, `verifications/${user.uid}/facial_photo.jpg`);
-                await uploadBytes(photoStorageRef, blob);
-                const photoUrl = await getDownloadURL(photoStorageRef);
-                console.log('Facial Photo URL:', photoUrl);
+                photo.toBlob((blob) => {
+                    if (!blob) {
+                         toast({ variant: 'destructive', title: 'Error', description: 'No se pudo generar la imagen.' });
+                         setVerificationState('streaming');
+                         return;
+                    }
+                     console.log('Simulating facial photo upload for user:', user.uid);
 
-                toast({
-                    title: '¡Verificación facial exitosa!',
-                    description: 'Hemos confirmado tu identidad.',
-                });
-                onNext();
+                    toast({
+                        title: '¡Verificación facial exitosa!',
+                        description: 'Hemos confirmado tu identidad (simulación).',
+                    });
+                    onNext();
+                }, 'image/jpeg');
+
             } catch (error) {
-                console.error("Error uploading facial photo:", error);
+                 console.error("Error during facial photo simulation:", error);
                 toast({
                     variant: 'destructive',
-                    title: 'Error al subir la foto',
+                    title: 'Error al procesar la foto',
                     description: 'No se pudo guardar tu foto. Intenta de nuevo.',
                 });
                  setVerificationState('streaming');
             } finally {
                 setIsImmersive(false);
             }
-        }, 'image/jpeg');
+        }, 2000); // Simulate a 2-second processing time
     };
     
     useEffect(() => {
