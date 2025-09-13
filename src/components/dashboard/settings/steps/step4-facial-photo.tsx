@@ -9,14 +9,15 @@ import { useToast } from '@/hooks/use-toast';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { cn } from '@/lib/utils';
 import { useAuth } from '@/hooks/use-auth';
-import { db } from '@/lib/firebase';
-import { doc, updateDoc } from 'firebase/firestore';
-
 
 type Step4Props = {
     onNext: () => void;
     onBack: () => void;
 };
+
+// TODO: Replace this with the actual URL of your PHP upload script
+const PHP_UPLOAD_URL = 'https://your-hosting-provider.com/upload-facial-photo.php';
+
 
 export default function Step4FacialPhoto({ onNext, onBack }: Step4Props) {
     const { user } = useAuth();
@@ -65,6 +66,16 @@ export default function Step4FacialPhoto({ onNext, onBack }: Step4Props) {
             return;
         }
         
+        if (PHP_UPLOAD_URL.includes('your-hosting-provider.com')) {
+            toast({
+                variant: 'destructive',
+                title: 'Configuración Requerida',
+                description: 'Por favor, actualiza la URL del script PHP en el código del componente.',
+                duration: 5000,
+            });
+            return;
+        }
+
         setVerificationState('processing');
         
         const video = videoRef.current;
@@ -85,36 +96,48 @@ export default function Step4FacialPhoto({ onNext, onBack }: Step4Props) {
         
         stopCamera();
         
-        const dataUrl = photo.toDataURL('image/jpeg', 0.9);
-        
-        try {
-            const userDocRef = doc(db, "users", user.uid);
-            await updateDoc(userDocRef, {
-                facialPhotoBase64: dataUrl,
-                verificationStatus: 'review'
-            });
+        photo.toBlob(async (blob) => {
+            if (!blob) {
+                 toast({ variant: 'destructive', title: 'Error', description: 'No se pudo convertir la foto a un archivo.' });
+                 setVerificationState('streaming');
+                 return;
+            }
 
-            toast({
-                title: '¡Verificación facial exitosa!',
-                description: 'Hemos guardado tu foto de forma segura.',
-            });
-            onNext();
-        } catch (error) {
-            console.error("Error saving facial photo to Firestore:", error);
-            const errorMessage = (error instanceof Error && error.message.includes('size'))
-                ? 'La imagen capturada es demasiado grande. Esto puede ocurrir con cámaras de muy alta resolución.'
-                : 'No se pudo guardar tu foto. Intenta de nuevo.';
-             toast({
-                variant: 'destructive',
-                title: 'Error al procesar la foto',
-                description: errorMessage,
-            });
-            // Don't re-enable streaming here, as the camera is stopped.
-            // The user can exit the immersive view and try again.
-        } finally {
-            setIsImmersive(false);
-            setVerificationState('idle'); // Reset state so user can try again if needed.
-        }
+            const formData = new FormData();
+            formData.append('userId', user.uid);
+            formData.append('facialPhoto', blob, 'facial_photo.jpg');
+
+            try {
+                const response = await fetch(PHP_UPLOAD_URL, {
+                    method: 'POST',
+                    body: formData,
+                });
+
+                if (!response.ok) {
+                    const errorData = await response.json().catch(() => ({ message: 'Error desconocido del servidor.' }));
+                    throw new Error(errorData.message || `Error del servidor: ${response.statusText}`);
+                }
+
+                toast({
+                    title: '¡Verificación facial exitosa!',
+                    description: 'Hemos guardado tu foto de forma segura.',
+                });
+                onNext();
+
+            } catch (error) {
+                console.error("Error uploading facial photo to PHP script:", error);
+                const errorMessage = error instanceof Error ? error.message : 'No se pudo subir tu foto. Intenta de nuevo.';
+                toast({
+                    variant: 'destructive',
+                    title: 'Error al procesar la foto',
+                    description: errorMessage,
+                });
+            } finally {
+                setIsImmersive(false);
+                setVerificationState('idle'); 
+            }
+
+        }, 'image/jpeg', 0.9);
     };
     
     useEffect(() => {

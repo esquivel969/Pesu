@@ -8,13 +8,15 @@ import { Loader2, UploadCloud } from 'lucide-react';
 import Image from 'next/image';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/hooks/use-auth';
-import { db } from '@/lib/firebase';
-import { doc, updateDoc } from 'firebase/firestore';
 
 type Step2Props = {
     onNext: () => void;
     onBack: () => void;
 };
+
+// TODO: Replace this with the actual URL of your PHP upload script
+const PHP_UPLOAD_URL = 'https://your-hosting-provider.com/upload-documents.php';
+
 
 const FileUploadArea = ({ id, label, onFileChange, preview }: { id: string, label: string, onFileChange: (file: File) => void, preview: string | null }) => {
     return (
@@ -43,16 +45,6 @@ const FileUploadArea = ({ id, label, onFileChange, preview }: { id: string, labe
             </div>
         </div>
     );
-};
-
-// Helper function to convert a File to a Base64 string
-const fileToBase64 = (file: File): Promise<string> => {
-    return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.readAsDataURL(file);
-        reader.onload = () => resolve(reader.result as string);
-        reader.onerror = error => reject(error);
-    });
 };
 
 
@@ -85,37 +77,55 @@ export default function Step2DocumentPhoto({ onNext, onBack }: Step2Props) {
             return;
         }
 
+        if (PHP_UPLOAD_URL.includes('your-hosting-provider.com')) {
+            toast({
+                variant: 'destructive',
+                title: 'Configuración Requerida',
+                description: 'Por favor, actualiza la URL del script PHP en el código del componente.',
+                duration: 5000,
+            });
+            return;
+        }
+
         setIsLoading(true);
 
-        try {
-            const frontBase64Promise = fileToBase64(frontImage);
-            const backBase64Promise = fileToBase64(backImage);
+        const formData = new FormData();
+        formData.append('userId', user.uid);
+        formData.append('documentFront', frontImage);
+        formData.append('documentBack', backImage);
 
-            const [frontB64, backB64] = await Promise.all([frontBase64Promise, backBase64Promise]);
-            
-            const userDocRef = doc(db, "users", user.uid);
-            await updateDoc(userDocRef, {
-                documentFrontBase64: frontB64,
-                documentBackBase64: backB64,
-                verificationStatus: 'pending_photo'
+        try {
+            const response = await fetch(PHP_UPLOAD_URL, {
+                method: 'POST',
+                body: formData,
+                // No incluyas 'Content-Type': 'multipart/form-data'. 
+                // El navegador lo establece automáticamente con el boundary correcto.
             });
 
+            if (!response.ok) {
+                // Intenta leer el mensaje de error del cuerpo de la respuesta
+                const errorData = await response.json().catch(() => ({ message: 'Error desconocido del servidor.' }));
+                throw new Error(errorData.message || `Error del servidor: ${response.statusText}`);
+            }
+
+            // Opcional: leer la respuesta exitosa si tu PHP envía alguna.
+            // const result = await response.json();
+            // console.log('Upload successful:', result);
+
             toast({
-                title: 'Documentos guardados',
-                description: 'Hemos guardado tus documentos de forma segura.',
+                title: 'Documentos subidos',
+                description: 'Hemos enviado tus documentos de forma segura.',
             });
 
             onNext();
 
         } catch (error) {
-            console.error("Error saving documents to Firestore:", error);
-            const errorMessage = (error instanceof Error && error.message.includes('size'))
-                ? 'Una de las imágenes es demasiado grande. Intenta con archivos más pequeños.'
-                : 'No se pudieron guardar tus archivos. Por favor, intenta de nuevo.';
+            console.error("Error uploading files to PHP script:", error);
+            const errorMessage = error instanceof Error ? error.message : 'No se pudieron subir tus archivos. Por favor, intenta de nuevo.';
             
             toast({
                 variant: 'destructive',
-                title: 'Error al guardar documentos',
+                title: 'Error al subir documentos',
                 description: errorMessage,
             });
         } finally {
