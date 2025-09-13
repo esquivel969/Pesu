@@ -8,7 +8,7 @@ import * as z from 'zod';
 import { useRouter } from 'next/navigation';
 import { createUserWithEmailAndPassword, updateProfile } from 'firebase/auth';
 import { auth, db } from '@/lib/firebase';
-import { doc, setDoc, writeBatch, serverTimestamp, collection } from "firebase/firestore"; 
+import { doc, setDoc, serverTimestamp } from "firebase/firestore"; 
 
 import { Button } from '@/components/ui/button';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
@@ -72,40 +72,25 @@ export default function SignupForm() {
       const userCredential = await createUserWithEmailAndPassword(auth, values.email, values.password);
       const user = userCredential.user;
       const displayName = `${values.firstName} ${values.lastName}`;
-      const welcomeBonus = 10000;
-
+      
       await updateProfile(user, {
         displayName: displayName
       });
 
-      // Use a batch write to create user doc and first transaction atomically
-      const batch = writeBatch(db);
-      
-      // 1. Create the user document
+      // Create user document in Firestore
       const userDocRef = doc(db, "users", user.uid);
-      batch.set(userDocRef, {
+      await setDoc(userDocRef, {
         uid: user.uid,
         displayName: displayName,
         email: user.email,
-        balance: welcomeBonus, // Set initial balance to 10000
+        balance: 0, // Initial balance is 0
         createdAt: serverTimestamp(),
+        bonusAwarded: false, // Flag to check if bonus was awarded
       });
 
-      // 2. Create the welcome bonus transaction
-      const transactionDocRef = doc(collection(db, "users", user.uid, "transactions"));
-      batch.set(transactionDocRef, {
-        amount: welcomeBonus,
-        date: serverTimestamp(),
-        description: "Bono de Bienvenida",
-        type: "deposit",
-      });
-      
-      // Commit the batch
-      await batch.commit();
-      
       toast({
         title: '¡Cuenta creada!',
-        description: 'Bienvenido a PesoPal. ¡Hemos acreditado $10.000 a tu cuenta!',
+        description: 'Bienvenido a PesoPal. Serás redirigido a tu dashboard.',
       });
 
       router.push('/dashboard');

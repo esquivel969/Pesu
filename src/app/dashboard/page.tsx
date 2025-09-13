@@ -3,14 +3,16 @@
 
 import { useAuth } from '@/hooks/use-auth';
 import { useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
-import { Loader2, ArrowUpRight, ArrowDownLeft, Gift, Landmark, Send, Wallet, PieChart, LineChart } from 'lucide-react';
+import { useEffect, useState, useCallback } from 'react';
+import { Loader2, ArrowUpRight, ArrowDownLeft, PieChart, LineChart, Wallet, Send, Landmark } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { db } from '@/lib/firebase';
-import { doc, getDoc, collection, getDocs, orderBy, query, limit } from "firebase/firestore";
+import { doc, getDoc, collection, getDocs, orderBy, query, limit, writeBatch, serverTimestamp } from "firebase/firestore";
 import { Button } from '@/components/ui/button';
 import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis } from 'recharts';
+import WelcomeBonus from '@/components/dashboard/welcome-bonus';
+import { useToast } from '@/hooks/use-toast';
 
 type Transaction = {
   id: string;
@@ -28,11 +30,51 @@ const investmentData = [
 
 export default function DashboardPage() {
   const { user, loading: authLoading } = useAuth();
+  const { toast } = useToast();
   const router = useRouter();
+  
   const [balance, setBalance] = useState<number | null>(null);
   const [transactions, setTransactions] = useState<Transaction[]>([]);
-  const [loading, setLoading] = useState(true);
   const [isNewUser, setIsNewUser] = useState(false);
+  const [loadingData, setLoadingData] = useState(true);
+
+  const fetchUserData = useCallback(async () => {
+    if (user) {
+      try {
+        const userDocRef = doc(db, "users", user.uid);
+        const userDocSnap = await getDoc(userDocRef);
+        
+        if (userDocSnap.exists()) {
+          const userData = userDocSnap.data();
+          setBalance(userData.balance);
+          setIsNewUser(!userData.bonusAwarded);
+        } else {
+          setBalance(0);
+          setIsNewUser(true);
+        }
+
+        const transactionsColRef = collection(db, "users", user.uid, "transactions");
+        const q = query(transactionsColRef, orderBy("date", "desc"), limit(5));
+        const querySnapshot = await getDocs(q);
+        const fetchedTransactions: Transaction[] = [];
+        querySnapshot.forEach((doc) => {
+          const data = doc.data();
+          fetchedTransactions.push({
+            id: doc.id,
+            type: data.type,
+            amount: data.amount,
+            description: data.description,
+            date: data.date.toDate().toLocaleDateString('es-AR', { day: 'numeric', month: 'short' })
+          });
+        });
+        setTransactions(fetchedTransactions);
+      } catch (error) {
+        console.error("Error fetching user data:", error);
+      } finally {
+        setLoadingData(false);
+      }
+    }
+  }, [user]);
 
   useEffect(() => {
     if (!authLoading && !user) {
@@ -41,54 +83,48 @@ export default function DashboardPage() {
   }, [user, authLoading, router]);
 
   useEffect(() => {
-    async function fetchData() {
-      if (user) {
-        setLoading(true);
+    fetchUserData();
+  }, [fetchUserData]);
+
+  useEffect(() => {
+    if (isNewUser && user) {
+      const timer = setTimeout(async () => {
+        const welcomeBonus = 10000;
+        const userDocRef = doc(db, "users", user.uid);
+
+        const batch = writeBatch(db);
+        
+        batch.update(userDocRef, {
+          balance: welcomeBonus,
+          bonusAwarded: true
+        });
+
+        const transactionDocRef = doc(collection(db, "users", user.uid, "transactions"));
+        batch.set(transactionDocRef, {
+          amount: welcomeBonus,
+          date: serverTimestamp(),
+          description: "Bono de Bienvenida",
+          type: "deposit",
+        });
+
         try {
-          // Fetch balance
-          const userDocRef = doc(db, "users", user.uid);
-          const userDocSnap = await getDoc(userDocRef);
-          if (userDocSnap.exists()) {
-            setBalance(userDocSnap.data().balance);
-          } else {
-            setBalance(0);
-          }
-
-          // Fetch transactions
-          const transactionsColRef = collection(db, "users", user.uid, "transactions");
-          const q = query(transactionsColRef, orderBy("date", "desc"), limit(5));
-          const querySnapshot = await getDocs(q);
-          const fetchedTransactions: Transaction[] = [];
-          querySnapshot.forEach((doc) => {
-            const data = doc.data();
-            fetchedTransactions.push({
-              id: doc.id,
-              type: data.type,
-              amount: data.amount,
-              description: data.description,
-              date: data.date.toDate().toLocaleDateString('es-AR', { day: 'numeric', month: 'short' })
-            });
+          await batch.commit();
+          toast({
+            title: "¡Bono acreditado!",
+            description: "Hemos sumado $10,000 ARS a tu cuenta.",
           });
-          setTransactions(fetchedTransactions);
-          
-          if (fetchedTransactions.length === 1 && fetchedTransactions[0].description === "Bono de Bienvenida") {
-            setIsNewUser(true);
-          } else {
-            setIsNewUser(false);
-          }
-
+          // Re-fetch data to update UI
+          fetchUserData();
         } catch (error) {
-          console.error("Error fetching user data:", error);
-        } finally {
-          setLoading(false);
+          console.error("Error awarding bonus:", error);
         }
-      }
+      }, 5000); // 5 seconds delay
+
+      return () => clearTimeout(timer);
     }
+  }, [isNewUser, user, fetchUserData, toast]);
 
-    fetchData();
-  }, [user]);
-
-  if (authLoading || loading || !user) {
+  if (authLoading || loadingData || !user) {
     return (
       <div className="flex items-center justify-center min-h-[calc(100vh-150px)]">
         <Loader2 className="h-8 w-8 animate-spin" />
@@ -102,18 +138,7 @@ export default function DashboardPage() {
           <h1 className="text-lg font-semibold md:text-2xl">Resumen</h1>
       </div>
 
-       {isNewUser && (
-         <Card className="bg-gradient-to-r from-primary/90 to-accent/90 border-none text-primary-foreground shadow-lg">
-          <CardHeader className="flex flex-row items-center gap-4">
-              <Gift className="h-8 w-8" />
-              <div>
-              <CardTitle className="text-xl">¡Bienvenido a PesoPal!</CardTitle>
-              <CardDescription className="text-primary-foreground/80">Hemos acreditado un bono de $10,000 ARS en tu cuenta.</CardDescription>
-              </div>
-          </CardHeader>
-          </Card>
-       )}
-
+      {isNewUser && <WelcomeBonus />}
 
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
         <Card className="lg:col-span-1">
@@ -219,5 +244,3 @@ export default function DashboardPage() {
     </>
   );
 }
-
-    

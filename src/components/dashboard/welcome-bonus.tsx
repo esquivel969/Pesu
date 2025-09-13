@@ -15,7 +15,7 @@ export default function WelcomeBonus() {
       </CardHeader>
       <CardContent>
         <p className="text-2xl font-bold">$10,000 ARS</p>
-        <p className="text-primary-foreground/80 mt-1">Se acreditarán en tu cuenta dentro de las próximas 24 horas.</p>
+        <p className="text-primary-foreground/80 mt-1">Se acreditarán en tu cuenta dentro de los próximos segundos.</p>
       </CardContent>
     </Card>
   );
