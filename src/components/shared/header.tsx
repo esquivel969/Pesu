@@ -8,7 +8,10 @@ import { signOut } from 'firebase/auth';
 import { useRouter } from 'next/navigation';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
-import { Banknote, LogOut } from 'lucide-react';
+import { Landmark, LogOut } from 'lucide-react';
+import { Dialog, DialogContent, DialogTrigger } from '@/components/ui/dialog';
+import LoginForm from '../auth/login-form';
+import SignupForm from '../auth/signup-form';
 
 export default function Header() {
   const { user, loading } = useAuth();
@@ -27,7 +30,7 @@ export default function Header() {
     <header className="py-4 px-4 md:px-6 bg-card border-b sticky top-0 z-50">
       <div className="container mx-auto flex items-center justify-between">
         <Link href="/" className="flex items-center gap-2">
-          <Banknote className="h-8 w-8 text-primary" />
+          <Landmark className="h-8 w-8 text-primary" />
           <h1 className="text-2xl font-bold text-foreground">PesoPal</h1>
         </Link>
         <div className="flex items-center gap-4">
@@ -67,12 +70,24 @@ export default function Header() {
                 </DropdownMenu>
               ) : (
                 <div className="flex items-center gap-2">
-                  <Button variant="ghost" onClick={() => router.push('/login')}>
-                    Iniciar Sesión
-                  </Button>
-                  <Button onClick={() => router.push('/signup')} className="bg-primary hover:bg-primary/90 text-primary-foreground">
-                    Crear Cuenta
-                  </Button>
+                  <Dialog>
+                    <DialogTrigger asChild>
+                       <Button variant="ghost">Iniciar Sesión</Button>
+                    </DialogTrigger>
+                    <DialogContent className="sm:max-w-md">
+                      <LoginForm />
+                    </DialogContent>
+                  </Dialog>
+                  <Dialog>
+                    <DialogTrigger asChild>
+                      <Button className="bg-primary hover:bg-primary/90 text-primary-foreground">
+                        Crear Cuenta
+                      </Button>
+                    </DialogTrigger>
+                     <DialogContent className="sm:max-w-md">
+                       <SignupForm />
+                    </DialogContent>
+                  </Dialog>
                 </div>
               )}
             </>

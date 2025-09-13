@@ -14,7 +14,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
-import { Banknote, Loader2 } from 'lucide-react';
+import { Landmark, Loader2 } from 'lucide-react';
 import Link from 'next/link';
 
 const formSchema = z.object({
@@ -70,10 +70,10 @@ export default function LoginForm() {
   }
 
   return (
-    <Card className="w-full max-w-md shadow-lg">
+    <Card className="w-full max-w-md shadow-none border-0">
       <CardHeader className="text-center">
         <Link href="/" className="mx-auto mb-4">
-            <Banknote className="h-12 w-12 text-primary" />
+            <Landmark className="h-12 w-12 text-primary" />
         </Link>
         <CardTitle className="text-2xl">Bienvenido a PesoPal</CardTitle>
         <CardDescription>Inicia sesión para acceder a tu cuenta.</CardDescription>

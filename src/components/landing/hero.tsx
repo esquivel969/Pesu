@@ -1,13 +1,13 @@
 "use client";
 
 import { Button } from '@/components/ui/button';
-import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 import BenefitsDialog from './benefits-dialog';
 import { ArrowRight } from 'lucide-react';
+import { Dialog, DialogContent, DialogTrigger } from '@/components/ui/dialog';
+import SignupForm from '../auth/signup-form';
 
 export default function Hero() {
-  const router = useRouter();
   return (
     <div className="relative h-[calc(100vh-80px)] w-full overflow-hidden">
       <Image
@@ -29,10 +29,17 @@ export default function Hero() {
               Abre tu primera cuenta en PesoPal hoy mismo. Gestiona tus finanzas de forma fácil y segura.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Button size="lg" onClick={() => router.push('/signup')} className="bg-primary hover:bg-primary/90 text-primary-foreground sm:w-auto md:px-12">
-                Crear mi cuenta gratis
-                <ArrowRight className="ml-2" />
-              </Button>
+              <Dialog>
+                <DialogTrigger asChild>
+                  <Button size="lg" className="bg-primary hover:bg-primary/90 text-primary-foreground sm:w-auto md:px-12">
+                    Crear mi cuenta gratis
+                    <ArrowRight className="ml-2" />
+                  </Button>
+                </DialogTrigger>
+                <DialogContent className="sm:max-w-md">
+                  <SignupForm />
+                </DialogContent>
+              </Dialog>
               <BenefitsDialog />
             </div>
           </div>
