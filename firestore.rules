@@ -1,18 +1,12 @@
-
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Los usuarios pueden leer y escribir en su propio documento
     match /users/{userId} {
-      allow read, update, delete: if request.auth != null && request.auth.uid == userId;
-      // Cualquiera puede crear un nuevo documento de usuario (necesario para el registro)
-      // pero solo pueden establecer los datos para su propio UID.
-      allow create: if request.auth != null;
-    }
+      allow read, write: if request.auth != null && request.auth.uid == userId;
 
-    // Los usuarios pueden leer y escribir sus propias transacciones
-    match /users/{userId}/transactions/{transactionId} {
-      allow read, write, create: if request.auth != null && request.auth.uid == userId;
+      match /transactions/{transactionId} {
+        allow read, write: if request.auth != null && request.auth.uid == userId;
+      }
     }
   }
 }
