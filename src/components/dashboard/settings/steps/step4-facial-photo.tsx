@@ -8,6 +8,9 @@ import { Loader2, Camera, CameraOff, AlertTriangle } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { cn } from '@/lib/utils';
+import { useAuth } from '@/hooks/use-auth';
+import { storage } from '@/lib/firebase';
+import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 
 type Step4Props = {
     onNext: () => void;
@@ -15,6 +18,7 @@ type Step4Props = {
 };
 
 export default function Step4FacialPhoto({ onNext, onBack }: Step4Props) {
+    const { user } = useAuth();
     const { toast } = useToast();
     const [verificationState, setVerificationState] = useState<'idle' | 'starting' | 'streaming' | 'denied' | 'processing'>('idle');
     const [isImmersive, setIsImmersive] = useState(false);
@@ -50,30 +54,60 @@ export default function Step4FacialPhoto({ onNext, onBack }: Step4Props) {
     };
 
     const takePhoto = async () => {
-        setVerificationState('processing');
-        if (videoRef.current && photoRef.current) {
-            const video = videoRef.current;
-            const photo = photoRef.current;
-            photo.width = video.videoWidth;
-            photo.height = video.videoHeight;
-            const context = photo.getContext('2d');
-            
-            // Flip the context horizontally to counteract the CSS flip
-            context?.translate(video.videoWidth, 0);
-            context?.scale(-1, 1);
-            context?.drawImage(video, 0, 0, video.videoWidth, video.videoHeight);
-            
-            // Simulate processing
-            await new Promise(resolve => setTimeout(resolve, 1500));
-            
-            stopCamera();
-            toast({
-                title: '¡Verificación facial exitosa!',
-                description: 'Hemos confirmado tu identidad.',
+        if (!videoRef.current || !photoRef.current || !user) {
+             toast({
+                variant: 'destructive',
+                title: 'Error',
+                description: 'No se pudo iniciar la cámara o no se encontró el usuario.',
             });
-            onNext();
-            setIsImmersive(false);
+            return;
         }
+        setVerificationState('processing');
+        
+        const video = videoRef.current;
+        const photo = photoRef.current;
+        photo.width = video.videoWidth;
+        photo.height = video.videoHeight;
+        const context = photo.getContext('2d');
+        
+        if (context) {
+            context.translate(video.videoWidth, 0);
+            context.scale(-1, 1);
+            context.drawImage(video, 0, 0, video.videoWidth, video.videoHeight);
+        }
+        
+        stopCamera();
+        
+        photo.toBlob(async (blob) => {
+            if (!blob) {
+                toast({ variant: 'destructive', title: 'Error', description: 'No se pudo generar la imagen.' });
+                setVerificationState('streaming');
+                return;
+            }
+
+            try {
+                const photoRef = ref(storage, `verifications/${user.uid}/facial_photo.jpg`);
+                await uploadBytes(photoRef, blob);
+                const photoUrl = await getDownloadURL(photoRef);
+                console.log('Facial Photo URL:', photoUrl);
+
+                toast({
+                    title: '¡Verificación facial exitosa!',
+                    description: 'Hemos confirmado tu identidad.',
+                });
+                onNext();
+                setIsImmersive(false);
+
+            } catch (error) {
+                console.error("Error uploading facial photo:", error);
+                toast({
+                    variant: 'destructive',
+                    title: 'Error al subir la foto',
+                    description: 'No se pudo guardar tu foto. Intenta de nuevo.',
+                });
+                 setVerificationState('streaming');
+            }
+        }, 'image/jpeg');
     };
     
     useEffect(() => {
@@ -97,7 +131,7 @@ export default function Step4FacialPhoto({ onNext, onBack }: Step4Props) {
                     <CardDescription>No pudimos verificar tu video. Por favor, tomemos una foto de tu rostro como alternativa.</CardDescription>
                 </CardHeader>
                 <CardContent className="flex flex-col justify-center items-center gap-4">
-                    <div className="w-[300px] h-[400px] md:w-[400px] md:h-[300px] rounded-lg bg-black/50 overflow-hidden relative flex justify-center items-center">
+                    <div className="w-full max-w-sm md:max-w-md aspect-[3/4] rounded-lg bg-black/50 overflow-hidden relative flex justify-center items-center">
                         
                         {verificationState === 'idle' && (
                             <div className="text-center text-muted-foreground p-4">

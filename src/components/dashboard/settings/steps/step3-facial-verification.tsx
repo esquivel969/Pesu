@@ -125,7 +125,7 @@ export default function Step3FacialVerification({ onNext, onBack }: Step3Props) 
                     <CardDescription>{instruction}</CardDescription>
                 </CardHeader>
                 <CardContent className="flex flex-col justify-center items-center gap-4">
-                    <div className="w-[300px] h-[400px] md:w-[400px] md:h-[300px] rounded-lg bg-black/50 overflow-hidden relative flex justify-center items-center">
+                     <div className="w-full max-w-sm md:max-w-md aspect-[3/4] rounded-lg bg-black/50 overflow-hidden relative flex justify-center items-center">
                         
                         {verificationState === 'idle' && (
                             <div className="text-center text-muted-foreground p-4">
