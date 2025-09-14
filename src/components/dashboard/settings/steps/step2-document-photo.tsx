@@ -34,7 +34,6 @@ const FileUploadArea = ({ id, label, onFileChange, preview }: { id: string, labe
                     id={id} 
                     type="file" 
                     className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
-                    accept="image/png, image/jpeg, image/webp"
                     onChange={(e) => {
                         if (e.target.files && e.target.files[0]) {
                             onFileChange(e.target.files[0]);
