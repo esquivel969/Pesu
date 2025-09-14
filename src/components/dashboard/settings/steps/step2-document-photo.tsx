@@ -14,7 +14,7 @@ type Step2Props = {
     onBack: () => void;
 };
 
-const PHP_UPLOAD_URL = 'https://crediar.webcindario.com/upload-documents.php';
+const PHP_UPLOAD_URL = 'https://pesoplus.webcindario.com/upload-documents.php';
 
 
 const FileUploadArea = ({ id, label, onFileChange, preview }: { id: string, label: string, onFileChange: (file: File) => void, preview: string | null }) => {
