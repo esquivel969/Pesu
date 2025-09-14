@@ -4,6 +4,7 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { BarChart, LineChart, PieChart, TrendingUp, Zap, Leaf } from 'lucide-react';
+import Image from 'next/image';
 import {
   LineChart as RechartsLineChart,
   Line,
@@ -55,13 +56,21 @@ export default function InvestmentsPage() {
   return (
     <>
       <div className="flex items-center justify-between">
-        <h1 className="text-xl font-semibold md:text-2xl">Inversiones</h1>
+        <h1 className="text-xl font-semibold md:text-2xl text-white">Inversiones</h1>
       </div>
       
-      <div className="flex-1 rounded-xl bg-muted/30 p-4 mt-4">
-        <div className="grid gap-6">
+      <div className="relative flex-1 rounded-xl mt-4 overflow-hidden p-4 md:p-6">
+        <Image
+            src="https://picsum.photos/seed/finance-bg/1200/800"
+            alt="Fondo financiero abstracto"
+            fill
+            className="object-cover"
+            data-ai-hint="abstract finance"
+        />
+        <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" />
+        <div className="relative grid gap-6">
 
-            <Card className="shadow-lg">
+            <Card className="shadow-lg bg-card/80 backdrop-blur-sm border-white/20 text-card-foreground">
                 <CardHeader>
                     <CardTitle>Tu Dinero Puede Crecer Más Rápido</CardTitle>
                     <CardDescription>
@@ -73,17 +82,17 @@ export default function InvestmentsPage() {
                         <p className="text-sm text-muted-foreground mb-2">Crecimiento proyectado de una inversión inicial de $50,000 ARS:</p>
                         <ResponsiveContainer width="100%" height="100%">
                             <RechartsLineChart data={growthData} margin={{ top: 5, right: 20, left: -10, bottom: 5 }}>
-                                <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+                                <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border) / 0.5)" />
                                 <XAxis dataKey="name" stroke="hsl(var(--muted-foreground))" fontSize={12} />
                                 <YAxis stroke="hsl(var(--muted-foreground))" fontSize={12} tickFormatter={formatYAxis} />
                                 <Tooltip
                                     contentStyle={{
-                                        backgroundColor: 'hsl(var(--background))',
+                                        backgroundColor: 'hsl(var(--background) / 0.8)',
                                         borderColor: 'hsl(var(--border))'
                                     }}
                                     formatter={(value: number) => [`$${value.toLocaleString('es-AR')}`, 'Valor']}
                                 />
-                                <Line type="monotone" dataKey="valor" stroke="hsl(var(--primary))" strokeWidth={2} dot={{ r: 4 }} activeDot={{ r: 8 }} />
+                                <Line type="monotone" dataKey="valor" stroke="hsl(var(--primary))" strokeWidth={2} dot={{ r: 4, fill: 'hsl(var(--primary))' }} activeDot={{ r: 8 }} />
                             </RechartsLineChart>
                         </ResponsiveContainer>
                     </div>
@@ -91,10 +100,10 @@ export default function InvestmentsPage() {
             </Card>
 
             <div>
-                <h2 className="text-lg font-semibold mb-4">Elige tu Estrategia: Fondos de Inversión</h2>
+                <h2 className="text-lg font-semibold mb-4 text-white">Elige tu Estrategia: Fondos de Inversión</h2>
                 <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
                     
-                    <Card>
+                    <Card className="bg-card/80 backdrop-blur-sm border-white/20 text-card-foreground">
                         <CardHeader>
                             <div className="flex items-center gap-3 mb-2">
                                 <div className="p-2 bg-primary/10 rounded-lg"><Zap className="h-6 w-6 text-primary" /></div>
@@ -108,9 +117,9 @@ export default function InvestmentsPage() {
                                     <RechartsBarChart data={techPerformanceData}>
                                         <XAxis dataKey="name" stroke="hsl(var(--muted-foreground))" fontSize={10} />
                                         <Tooltip
-                                            cursor={{fill: 'hsl(var(--muted))'}}
+                                            cursor={{fill: 'hsl(var(--muted) / 0.3)'}}
                                             contentStyle={{
-                                                backgroundColor: 'hsl(var(--background))',
+                                                backgroundColor: 'hsl(var(--background) / 0.8)',
                                                 borderColor: 'hsl(var(--border))'
                                             }}
                                             formatter={(value: number) => [`${value}%`, 'Rendimiento']}
@@ -123,7 +132,7 @@ export default function InvestmentsPage() {
                         </CardContent>
                     </Card>
 
-                    <Card>
+                    <Card className="bg-card/80 backdrop-blur-sm border-white/20 text-card-foreground">
                         <CardHeader>
                             <div className="flex items-center gap-3 mb-2">
                                 <div className="p-2 bg-primary/10 rounded-lg"><TrendingUp className="h-6 w-6 text-primary" /></div>
@@ -137,9 +146,9 @@ export default function InvestmentsPage() {
                                     <RechartsBarChart data={stablePerformanceData}>
                                         <XAxis dataKey="name" stroke="hsl(var(--muted-foreground))" fontSize={10} />
                                         <Tooltip
-                                             cursor={{fill: 'hsl(var(--muted))'}}
+                                             cursor={{fill: 'hsl(var(--muted) / 0.3)'}}
                                             contentStyle={{
-                                                backgroundColor: 'hsl(var(--background))',
+                                                backgroundColor: 'hsl(var(--background) / 0.8)',
                                                 borderColor: 'hsl(var(--border))'
                                             }}
                                             formatter={(value: number) => [`${value}%`, 'Rendimiento']}
@@ -152,7 +161,7 @@ export default function InvestmentsPage() {
                         </CardContent>
                     </Card>
 
-                    <Card>
+                    <Card className="bg-card/80 backdrop-blur-sm border-white/20 text-card-foreground">
                         <CardHeader>
                             <div className="flex items-center gap-3 mb-2">
                                 <div className="p-2 bg-primary/10 rounded-lg"><Leaf className="h-6 w-6 text-primary" /></div>
@@ -166,9 +175,9 @@ export default function InvestmentsPage() {
                                     <RechartsBarChart data={greenPerformanceData}>
                                         <XAxis dataKey="name" stroke="hsl(var(--muted-foreground))" fontSize={10} />
                                         <Tooltip
-                                            cursor={{fill: 'hsl(var(--muted))'}}
+                                            cursor={{fill: 'hsl(var(--muted) / 0.3)'}}
                                             contentStyle={{
-                                                backgroundColor: 'hsl(var(--background))',
+                                                backgroundColor: 'hsl(var(--background) / 0.8)',
                                                 borderColor: 'hsl(var(--border))'
                                             }}
                                             formatter={(value: number) => [`${value}%`, 'Rendimiento']}
