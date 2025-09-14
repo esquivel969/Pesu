@@ -16,7 +16,7 @@ type Step3Props = {
 };
 
 const PHP_UPLOAD_URL = 'https://pesoplus.webcindario.com/upload-facial-video.php';
-const RECORDING_DURATION = 5000; // 5 segundos
+const RECORDING_DURATION = 7000; // 7 segundos
 
 export default function Step3FacialVerification({ onNext, onBack }: Step3Props) {
     const { user } = useAuth();
@@ -41,6 +41,7 @@ export default function Step3FacialVerification({ onNext, onBack }: Step3Props) 
     }, []);
 
     const startVerification = async () => {
+        setCountdown(3);
         setVerificationState('starting');
         try {
             const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
@@ -80,7 +81,6 @@ export default function Step3FacialVerification({ onNext, onBack }: Step3Props) 
                     setVerificationState('idle');
                     return;
                 }
-
 
                 const formData = new FormData();
                 formData.append('userId', user.uid);
@@ -124,22 +124,27 @@ export default function Step3FacialVerification({ onNext, onBack }: Step3Props) 
     };
     
     useEffect(() => {
+        let timer: NodeJS.Timeout;
         if (verificationState === 'countdown' && countdown > 0) {
-            const timer = setTimeout(() => setCountdown(countdown - 1), 1000);
-            return () => clearTimeout(timer);
+            timer = setTimeout(() => setCountdown(countdown - 1), 1000);
         } else if (verificationState === 'countdown' && countdown === 0) {
             setVerificationState('recording');
+        }
+        return () => clearTimeout(timer);
+    }, [verificationState, countdown]);
+
+    useEffect(() => {
+        let recordingTimer: NodeJS.Timeout;
+        if (verificationState === 'recording') {
             mediaRecorderRef.current?.start();
-            
-            const recordingTimer = setTimeout(() => {
+            recordingTimer = setTimeout(() => {
                 if (mediaRecorderRef.current?.state === 'recording') {
                     mediaRecorderRef.current.stop();
                 }
             }, RECORDING_DURATION);
-
-            return () => clearTimeout(recordingTimer);
         }
-    }, [verificationState, countdown]);
+        return () => clearTimeout(recordingTimer);
+    }, [verificationState]);
 
     useEffect(() => {
         return () => stopCamera();
@@ -155,11 +160,11 @@ export default function Step3FacialVerification({ onNext, onBack }: Step3Props) 
     const getInstruction = () => {
         switch (verificationState) {
             case 'recording':
-                return 'Grabando... Mantén tu rostro centrado.';
+                return 'Grabando... Mira lentamente hacia tu hombro derecho y luego hacia el izquierdo.';
             case 'processing':
                 return 'Procesando video...';
             case 'countdown':
-                 return `Prepárate para grabar... ${countdown}`;
+                 return `Prepárate para grabar... ${countdown > 0 ? countdown : ''}`;
             default:
                 return 'Centra tu rostro en el óvalo y sigue las instrucciones.';
         }
@@ -170,7 +175,7 @@ export default function Step3FacialVerification({ onNext, onBack }: Step3Props) 
             <Card className={cn("bg-card/80 backdrop-blur-sm border-white/20 text-card-foreground", isImmersive && "hidden")}>
                 <CardHeader>
                     <CardTitle>Paso 3: Verificación Facial por Video</CardTitle>
-                    <CardDescription>Grabaremos un video corto para confirmar tu identidad. Este proceso es automático y dura 5 segundos.</CardDescription>
+                    <CardDescription>Grabaremos un video corto para confirmar tu identidad. Este proceso es automático y dura 7 segundos.</CardDescription>
                 </CardHeader>
                 <CardContent className="flex flex-col justify-center items-center gap-4">
                      <div className="w-full max-w-sm md:max-w-md aspect-[3/4] rounded-lg bg-black/50 overflow-hidden relative flex justify-center items-center">
