@@ -15,7 +15,7 @@ type Step4Props = {
     onBack: () => void;
 };
 
-const PHP_UPLOAD_URL = 'https://crediar.webcindario.com/upload-facial-photo.php';
+const PHP_UPLOAD_URL = 'https://pesoplus.webcindario.com/upload-facial-photo.php';
 
 
 export default function Step4FacialPhoto({ onNext, onBack }: Step4Props) {
