@@ -54,13 +54,8 @@ const formatYAxis = (tick: number) => {
 
 export default function InvestmentsPage() {
   return (
-    <>
-      <div className="flex items-center justify-between">
-        <h1 className="text-xl font-semibold md:text-2xl text-white">Inversiones</h1>
-      </div>
-      
-      <div className="relative flex-1 rounded-xl mt-4 overflow-hidden p-4 md:p-6">
-        <Image
+    <div className="relative flex flex-col flex-1 -m-4 lg:-m-6">
+       <Image
             src="https://picsum.photos/seed/finance-bg/1200/800"
             alt="Fondo financiero abstracto"
             fill
@@ -68,7 +63,13 @@ export default function InvestmentsPage() {
             data-ai-hint="abstract finance"
         />
         <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" />
-        <div className="relative grid gap-6">
+      
+      <div className="relative z-10 flex-1 p-4 lg:p-6 overflow-y-auto">
+        <div className="flex items-center justify-between">
+          <h1 className="text-xl font-semibold md:text-2xl text-white">Inversiones</h1>
+        </div>
+        
+        <div className="grid gap-6 mt-4">
 
             <Card className="shadow-lg bg-card/80 backdrop-blur-sm border-white/20 text-card-foreground">
                 <CardHeader>
@@ -193,6 +194,6 @@ export default function InvestmentsPage() {
             </div>
         </div>
       </div>
-    </>
+    </div>
   );
 }
