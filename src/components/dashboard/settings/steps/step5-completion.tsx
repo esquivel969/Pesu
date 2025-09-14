@@ -15,7 +15,8 @@ export default function Step5Completion() {
     }
 
     return (
-        <Card className="bg-card/80 backdrop-blur-sm border-white/20 text-card-foreground">
+        <Card className="bg-card/80 backdrop-blur-sm border-white/20 text-card-foreground overflow-hidden">
+            <div className="absolute inset-0 bg-gradient-radial from-yellow-500/10 to-transparent to-70% -z-10" />
             <CardHeader className="items-center text-center">
                 <Clock className="h-16 w-16 text-yellow-500 mb-4" />
                 <CardTitle className="text-2xl">Solicitud en Revisión</CardTitle>
@@ -25,7 +26,7 @@ export default function Step5Completion() {
                  <p className="text-sm text-muted-foreground">
                     Hemos recibido tus datos y nuestro equipo los está revisando. Normalmente, este proceso toma solo unos minutos. Te enviaremos una notificación tan pronto como tu cuenta esté verificada.
                 </p>
-                <Badge variant="outline" className="border-yellow-500/50 text-yellow-500">
+                <Badge variant="outline" className="border-yellow-500/50 text-yellow-500 bg-yellow-500/10">
                     En Revisión
                 </Badge>
             </CardContent>

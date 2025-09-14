@@ -5,7 +5,7 @@ import { Info } from 'lucide-react';
 
 export default function WelcomeBonus() {
   return (
-    <Card className="bg-gradient-to-r from-primary/90 to-accent/90 border-none text-primary-foreground shadow-lg">
+    <Card className="bg-gradient-to-r from-primary/90 to-accent/90 border-none text-primary-foreground shadow-lg animate-gradient-move bg-[length:200%_200%]">
       <CardHeader className="flex flex-row items-center gap-4">
         <Info className="h-8 w-8" />
         <div>

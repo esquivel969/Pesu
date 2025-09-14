@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
@@ -16,7 +15,8 @@ export default function Step4Completion() {
     }
 
     return (
-        <Card className="bg-card/80 backdrop-blur-sm border-white/20 text-card-foreground">
+        <Card className="bg-card/80 backdrop-blur-sm border-white/20 text-card-foreground overflow-hidden">
+             <div className="absolute inset-0 bg-gradient-radial from-green-500/10 to-transparent to-70% -z-10" />
             <CardHeader className="items-center text-center">
                 <CheckCircle2 className="h-16 w-16 text-green-500 mb-4" />
                 <CardTitle className="text-2xl">¡Verificación completada!</CardTitle>
@@ -26,7 +26,7 @@ export default function Step4Completion() {
                  <p className="text-sm text-muted-foreground">
                     Ahora tienes acceso completo a todas las funcionalidades de PesoPal, incluyendo transferencias, pagos y préstamos.
                 </p>
-                <Badge variant="secondary" className="border-green-500/50 text-green-500">
+                <Badge variant="secondary" className="border-green-500/50 text-green-500 bg-green-500/10">
                     Identidad Verificada
                 </Badge>
             </CardContent>

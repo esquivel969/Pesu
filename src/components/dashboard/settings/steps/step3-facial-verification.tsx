@@ -70,18 +70,6 @@ export default function Step3FacialVerification({ onNext, onBack }: Step3Props) 
                     return;
                 }
 
-                if (PHP_UPLOAD_URL.includes('your-hosting-provider.com')) {
-                    toast({
-                        variant: 'destructive',
-                        title: 'Configuración Requerida',
-                        description: 'Por favor, actualiza la URL del script PHP en el código del componente.',
-                        duration: 5000,
-                    });
-                    setIsImmersive(false);
-                    setVerificationState('idle');
-                    return;
-                }
-
                 const formData = new FormData();
                 formData.append('userId', user.uid);
                 formData.append('facialVideo', videoBlob, 'facial_video.webm');
@@ -225,7 +213,7 @@ export default function Step3FacialVerification({ onNext, onBack }: Step3Props) 
             
             <div
                 className={cn(
-                    "fixed inset-0 z-50 flex-col items-center justify-center bg-black",
+                    "fixed inset-0 z-50 flex-col items-center justify-center bg-black/90",
                     isImmersive ? "flex" : "hidden"
                 )}
             >

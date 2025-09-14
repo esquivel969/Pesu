@@ -196,7 +196,7 @@ export default function Step4FacialPhoto({ onNext, onBack }: Step4Props) {
             
             <div
                 className={cn(
-                    "fixed inset-0 z-50 flex-col items-center justify-center bg-black",
+                    "fixed inset-0 z-50 flex-col items-center justify-center bg-black/90",
                     isImmersive ? "flex" : "hidden"
                 )}
             >
