@@ -65,16 +65,6 @@ export default function Step4FacialPhoto({ onNext, onBack }: Step4Props) {
             return;
         }
         
-        if (PHP_UPLOAD_URL.includes('your-hosting-provider.com')) {
-            toast({
-                variant: 'destructive',
-                title: 'Configuración Requerida',
-                description: 'Por favor, actualiza la URL del script PHP en el código del componente.',
-                duration: 5000,
-            });
-            return;
-        }
-
         setVerificationState('processing');
         
         const video = videoRef.current;
